@@ -1,0 +1,359 @@
+{
+  "set": "holdout",
+  "date": "2026-12-01T12:27:50.150Z",
+  "images": 12,
+  "field_accuracy": 0.8095238095238095,
+  "all_fields_correct": 4,
+  "by_field": {
+    "date": 1,
+    "payee": 0.75,
+    "total": 0.8333333333333334,
+    "invoice_no": 1,
+    "account": 0.75,
+    "tax_mode": 0.5833333333333334,
+    "tax_parts": 0.75
+  },
+  "results": [
+    {
+      "image": "samples/holdout/h1_cafe_scan.png",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.5秒）",
+      "correct": {
+        "date": true,
+        "payee": false,
+        "total": true,
+        "invoice_no": true,
+        "account": false,
+        "tax_mode": true,
+        "tax_parts": true
+      },
+      "got": {
+        "date": "2026-11-27",
+        "payee": "喫條こもれび",
+        "total": 960,
+        "invoice_no": "T9888888888888",
+        "account": "雑費",
+        "tax_mode": "inclusive"
+      },
+      "parts": [
+        [
+          10,
+          960,
+          87
+        ]
+      ],
+      "ocr_text": "喫條 こもれび\n\n東京都案空区さくら4-5-6\n2026/11/27 10:15\n\nブレンド>x2  \\960\n\n合計       \\960\n\n(10%対象 \\960 内税 \\87)\n\n登録番号 9888888888888\nまたのこご来店をお待ちしております\n"
+    },
+    {
+      "image": "samples/holdout/h1_cafe_photo.jpg",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.5秒）",
+      "correct": {
+        "date": true,
+        "payee": false,
+        "total": true,
+        "invoice_no": true,
+        "account": true,
+        "tax_mode": false,
+        "tax_parts": false
+      },
+      "got": {
+        "date": "2026-11-27",
+        "payee": "喫茶こもれびひび",
+        "total": 960,
+        "invoice_no": "T9888888888888",
+        "account": "会議費",
+        "tax_mode": null
+      },
+      "parts": [],
+      "ocr_text": "喫茶 こもれびひび\n東京都架空さくら4-5-6\n2026/11/27 10:15\nブレンドx2  \\960\n合計         \\960\n(109%6対象 \\960 内税 87)\n登録番号 19888888888888\nまたのご来店をお待ちしております\n"
+    },
+    {
+      "image": "samples/holdout/h2_book_scan.png",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.3秒）",
+      "correct": {
+        "date": true,
+        "payee": true,
+        "total": false,
+        "invoice_no": true,
+        "account": false,
+        "tax_mode": false,
+        "tax_parts": true
+      },
+      "got": {
+        "date": "2026-11-15",
+        "payee": "サンプル書店駅前店",
+        "total": 11980,
+        "invoice_no": "T9999999999999",
+        "account": "旅費交通費",
+        "tax_mode": null
+      },
+      "parts": [
+        [
+          10,
+          1980,
+          180
+        ]
+      ],
+      "ocr_text": "サンプル書店 駅前店\n\nTEL 03-1111-2222\n2026年11月15日 13:02\n書籍        \\] 980\n\n合計       \\]1 980\n\n1096対象 \\1.980\n\n内消費税 \\180\n\n登録番号 19999999999999\n"
+    },
+    {
+      "image": "samples/holdout/h2_book_photo.jpg",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.5秒）",
+      "correct": {
+        "date": true,
+        "payee": true,
+        "total": true,
+        "invoice_no": true,
+        "account": false,
+        "tax_mode": true,
+        "tax_parts": true
+      },
+      "got": {
+        "date": "2026-11-15",
+        "payee": "サンプル書店駅前店",
+        "total": 1980,
+        "invoice_no": "T9999999999999",
+        "account": "旅費交通費",
+        "tax_mode": "inclusive"
+      },
+      "parts": [
+        [
+          10,
+          1980,
+          180
+        ]
+      ],
+      "ocr_text": "サンプル書店 駅前店\n\nTEL 03-1111-2222\n2026年11月15日 13:02\n書籍        \\」 980\n\n台計       \\」 980\n\n109%対象 \\1. 980\n\n内消費税 \\180\n\n登録番号 「9999999999999\n"
+    },
+    {
+      "image": "samples/holdout/h3_hotel_scan.png",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.4秒）",
+      "correct": {
+        "date": true,
+        "payee": true,
+        "total": true,
+        "invoice_no": true,
+        "account": true,
+        "tax_mode": true,
+        "tax_parts": true
+      },
+      "got": {
+        "date": "2026-11-10",
+        "payee": "株式会社サンプルホテル",
+        "total": 12100,
+        "invoice_no": "T9888888888888",
+        "account": "旅費交通費",
+        "tax_mode": "inclusive"
+      },
+      "parts": [
+        [
+          10,
+          12100,
+          1100
+        ]
+      ],
+      "ocr_text": "候収書\n\n宋空商事株式会社 御中\n金額 \\12.100-\n\n但 宿泊代として\n\n令和8年11月10日\n\n上記正に領収いたしました\n(内消費税等1096 \\1,100)\n株式会社サンプルホテル\n登録番号 19888888888888\n"
+    },
+    {
+      "image": "samples/holdout/h3_hotel_photo.jpg",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.5秒）",
+      "correct": {
+        "date": true,
+        "payee": true,
+        "total": true,
+        "invoice_no": true,
+        "account": true,
+        "tax_mode": false,
+        "tax_parts": false
+      },
+      "got": {
+        "date": "2026-11-10",
+        "payee": "株式会社サンプルホテル",
+        "total": 12100,
+        "invoice_no": "T9888888888888",
+        "account": "旅費交通費",
+        "tax_mode": null
+      },
+      "parts": [],
+      "ocr_text": "領収書\n\nヵa空商事株式会社 件中\n金額 \\12,100-\n\n但 宿泊代として\n\n令和8年11月10日\n\n上記正に領収いたしました\n(内消費税等100 \\] 100)\n株式会社サンプルホテル\n登録番号 19888888888888\n"
+    },
+    {
+      "image": "samples/holdout/h4_store_scan.png",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.3秒）",
+      "correct": {
+        "date": true,
+        "payee": true,
+        "total": true,
+        "invoice_no": true,
+        "account": true,
+        "tax_mode": false,
+        "tax_parts": false
+      },
+      "got": {
+        "date": "2026-11-29",
+        "payee": "サンプルストア北口店",
+        "total": 980,
+        "invoice_no": null,
+        "account": "会議費",
+        "tax_mode": null
+      },
+      "parts": [
+        [
+          10,
+          440,
+          40
+        ]
+      ],
+      "ocr_text": "サンプルストア 北口店\n2026/11/29(日) 12:31\n弁当軽 540\n\n電池        \\440\n\n合計        \\980\n\n8対象 \\540 税 \\40\n1096対象 \\440 税 \\40\nお預り       \\1.000\nお釣り        \\20\n"
+    },
+    {
+      "image": "samples/holdout/h4_store_photo.jpg",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.5秒）",
+      "correct": {
+        "date": true,
+        "payee": true,
+        "total": true,
+        "invoice_no": true,
+        "account": true,
+        "tax_mode": true,
+        "tax_parts": true
+      },
+      "got": {
+        "date": "2026-11-29",
+        "payee": "サンプルストア北口店",
+        "total": 980,
+        "invoice_no": null,
+        "account": "会議費",
+        "tax_mode": "inclusive"
+      },
+      "parts": [
+        [
+          10,
+          440,
+          40
+        ],
+        [
+          8,
+          540,
+          40
+        ]
+      ],
+      "ocr_text": "サンプルストア 北口店\n2026/11/29(日) 12:31\n弁当 軽     \\540\n\n電池        \\440\n\n台計        \\980\n\n896対象 \\540 税 \\40\n10%対象 \\440 税 \\40\nお預り       \\] 000\n\nお釣り        \\ノ0\n"
+    },
+    {
+      "image": "samples/holdout/h5_stationery_scan.png",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.3秒）",
+      "correct": {
+        "date": true,
+        "payee": false,
+        "total": true,
+        "invoice_no": true,
+        "account": true,
+        "tax_mode": true,
+        "tax_parts": true
+      },
+      "got": {
+        "date": "2026-11-05",
+        "payee": "有限会社サンプル文只",
+        "total": 5500,
+        "invoice_no": "T9999999999999",
+        "account": "消耗品費",
+        "tax_mode": "exclusive"
+      },
+      "parts": [
+        [
+          10,
+          5000,
+          500
+        ]
+      ],
+      "ocr_text": "有限会社サンプル文只\n2026年11月05日\n\n事務用品 _\\5.000\n\n小計   \\5.000\n\n1096対象 \\5.000\n消費税(1096) \\500\n\n合計   \\5.500\n\n登録番号 19999999999999\n"
+    },
+    {
+      "image": "samples/holdout/h5_stationery_photo.jpg",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.5秒）",
+      "correct": {
+        "date": true,
+        "payee": true,
+        "total": false,
+        "invoice_no": true,
+        "account": true,
+        "tax_mode": false,
+        "tax_parts": true
+      },
+      "got": {
+        "date": "2026-11-05",
+        "payee": "有限会社サンプル文具",
+        "total": 5000,
+        "invoice_no": "T9999999999999",
+        "account": "消耗品費",
+        "tax_mode": "inclusive"
+      },
+      "parts": [
+        [
+          10,
+          5000,
+          500
+        ]
+      ],
+      "ocr_text": "有限会社サンプル文具\n2026年11月05日\n\n事務用品  \\5.000\n\n小計        \\5,000\n\n1076対象 \\5.000\n消費税(1096) \\500\n\n台計        \\っ,500\n\n登録番号 19999999999999\n"
+    },
+    {
+      "image": "samples/holdout/h6_parking_scan.png",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.2秒）",
+      "correct": {
+        "date": true,
+        "payee": true,
+        "total": true,
+        "invoice_no": true,
+        "account": true,
+        "tax_mode": true,
+        "tax_parts": true
+      },
+      "got": {
+        "date": "2026-11-25",
+        "payee": "サンプルパーキング",
+        "total": 600,
+        "invoice_no": null,
+        "account": "旅費交通費",
+        "tax_mode": "inclusive"
+      },
+      "parts": [
+        [
+          10,
+          600,
+          54
+        ]
+      ],
+      "ocr_text": "サンプルパーキング\n2026.11.25\n\n駐車料金 ~\\600\n合計        \\600\n(内消費税 1096 \\54)\n"
+    },
+    {
+      "image": "samples/holdout/h6_parking_photo.jpg",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.3秒）",
+      "correct": {
+        "date": true,
+        "payee": true,
+        "total": true,
+        "invoice_no": true,
+        "account": true,
+        "tax_mode": true,
+        "tax_parts": true
+      },
+      "got": {
+        "date": "2026-11-25",
+        "payee": "サンプルパーキング",
+        "total": 600,
+        "invoice_no": null,
+        "account": "旅費交通費",
+        "tax_mode": "inclusive"
+      },
+      "parts": [
+        [
+          10,
+          600,
+          54
+        ]
+      ],
+      "ocr_text": "サンプルパーキング\n2026.11.25\n\n駐車料金        \\600\n合計        \\600\n(内消費税 1096 \\54)\n"
+    }
+  ]
+}

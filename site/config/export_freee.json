@@ -1,0 +1,26 @@
+{
+  "_note": "仮の設定（未確認）。P02 の仮設定を元にしている。列名・並び・税区分の表記・複数税率の取引の書き方・文字コードは、freee からダウンロードできる取引インポートのサンプルで確認して直すこと。確認したら verified を true にする。",
+  "verified": false,
+  "encoding": "utf-8-sig",
+  "date_format": "%Y/%m/%d",
+  "payment_account": "現金",
+  "columns": [
+    ["収支区分", "direction"],
+    ["管理番号", "ref"],
+    ["発生日", "date"],
+    ["決済期日", ""],
+    ["取引先", "payee"],
+    ["勘定科目", "account"],
+    ["税区分", "tax"],
+    ["金額", "amount"],
+    ["税計算区分", ""],
+    ["税額", "tax_amount"],
+    ["備考", "description"],
+    ["品目", ""],
+    ["部門", ""],
+    ["メモタグ", ""],
+    ["決済日", "date"],
+    ["決済口座", "payment_account"],
+    ["決済金額", "amount"]
+  ]
+}

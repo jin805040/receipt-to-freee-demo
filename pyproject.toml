@@ -1,0 +1,11 @@
+[project]
+name = "p05-sample-tools"
+version = "0.1.0"
+description = "P05 の開発用ツール（合成の領収書画像の生成）だけ。アプリ本体は site/ の JavaScript"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pillow==13.0.0",
+]

@@ -1,0 +1,202 @@
+{
+  "set": "tune",
+  "date": "2026-12-01T12:27:39.580Z",
+  "images": 6,
+  "field_accuracy": 1,
+  "all_fields_correct": 6,
+  "by_field": {
+    "date": 1,
+    "payee": 1,
+    "total": 1,
+    "invoice_no": 1,
+    "account": 1,
+    "tax_mode": 1,
+    "tax_parts": 1
+  },
+  "results": [
+    {
+      "image": "samples/mixed_scan.png",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.7秒）",
+      "correct": {
+        "date": true,
+        "payee": true,
+        "total": true,
+        "invoice_no": true,
+        "account": true,
+        "tax_mode": true,
+        "tax_parts": true
+      },
+      "got": {
+        "date": "2026-11-28",
+        "payee": "株式会社サンプルマート",
+        "total": 1094,
+        "invoice_no": "T9999999999999",
+        "account": "消耗品費",
+        "tax_mode": "inclusive"
+      },
+      "parts": [
+        [
+          10,
+          770,
+          70
+        ],
+        [
+          8,
+          324,
+          24
+        ]
+      ],
+      "ocr_text": "株式会社サンプルマート\n中 央 店\n東京都案空区みなと1-2-3\nTEL 03-0000-0000\n登録番号 19999999999999\n2026年11月28日(土) 18:42\nコピー用紙        \\550\nボールペン        \\220\nお茶 ※          \\324\n小計           \\1 094\n(109%対象 \\770 内消費税 \\70)\n( 896対象 \\324 内消費税 \\24)\n合計          \\1 094\nお預り         \\2.000\nお釣り          \\906\n※は軽減税率対象商品です\n"
+    },
+    {
+      "image": "samples/mixed_photo.jpg",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.6秒）",
+      "correct": {
+        "date": true,
+        "payee": true,
+        "total": true,
+        "invoice_no": true,
+        "account": true,
+        "tax_mode": true,
+        "tax_parts": true
+      },
+      "got": {
+        "date": "2026-11-28",
+        "payee": "株式会社サンプルマート",
+        "total": 1094,
+        "invoice_no": "T9999999999999",
+        "account": "消耗品費",
+        "tax_mode": "inclusive"
+      },
+      "parts": [
+        [
+          10,
+          770,
+          70
+        ],
+        [
+          8,
+          324,
+          24
+        ]
+      ],
+      "ocr_text": "株式会社サンプルマート\n中 央店\n東京都架空区みなと1.-2-3\nTEL 03-0000-0000\n富録番号 「9999999999999\n2026年11月28日(土) 18.42\nコピー用紙         \\っ50\nボールペン         \\ノ20\nお茶 ※         \\324\n小計         \\].094\n(1096対象 *770 内消費税 \\70)\n(896対象 *324 内消費税 \\24)\n合計         \\] 094\nお預り          \\2.000\nお釣り           \\906\n※は軽減税率対象商品です\n"
+    },
+    {
+      "image": "samples/handwritten_scan.png",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.5秒）",
+      "correct": {
+        "date": true,
+        "payee": true,
+        "total": true,
+        "invoice_no": true,
+        "account": true,
+        "tax_mode": true,
+        "tax_parts": true
+      },
+      "got": {
+        "date": "2026-11-20",
+        "payee": "一般社団法人サンプル研修センター",
+        "total": 33000,
+        "invoice_no": "T1234567890123",
+        "account": "研修費",
+        "tax_mode": "exclusive"
+      },
+      "parts": [
+        [
+          10,
+          30000,
+          3000
+        ]
+      ],
+      "ocr_text": "候収書\n\n宋空商事株式会社 様\n\n金額 \\ 33.000 -\n\n但 セミナー参加費として\n\n令和8年11月20日\n\n上記正に領収いたしました\n\n内訳 税抜金額 \\30.000\n\n消費税額等(1096) \\3.000\n\n一般社団法人 サンプル研修センター\n登録番号「1234567890123\n"
+    },
+    {
+      "image": "samples/handwritten_photo.jpg",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.6秒）",
+      "correct": {
+        "date": true,
+        "payee": true,
+        "total": true,
+        "invoice_no": true,
+        "account": true,
+        "tax_mode": true,
+        "tax_parts": true
+      },
+      "got": {
+        "date": "2026-11-20",
+        "payee": "一般社団法人サンプル研修センター",
+        "total": 33000,
+        "invoice_no": "T1234567890123",
+        "account": "研修費",
+        "tax_mode": "exclusive"
+      },
+      "parts": [
+        [
+          10,
+          30000,
+          3000
+        ]
+      ],
+      "ocr_text": "食収書\n\n2a空商事株式会社 様\n\n金額 \\ 33.000 -\n\n但 セミナー参加費として\n\n令和8年11月20日\n\n上記正に領収いたしました\n\n内訳 税抜金額 \\30.000\n\n消費税額等(1096) \\3.000\n\n一般社団法人 サンプル研修センター\n登録番号 T 1234567890123\n"
+    },
+    {
+      "image": "samples/taxi_scan.png",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.2秒）",
+      "correct": {
+        "date": true,
+        "payee": true,
+        "total": true,
+        "invoice_no": true,
+        "account": true,
+        "tax_mode": true,
+        "tax_parts": true
+      },
+      "got": {
+        "date": "2026-11-30",
+        "payee": "みなと交通",
+        "total": 2860,
+        "invoice_no": null,
+        "account": "旅費交通費",
+        "tax_mode": "inclusive"
+      },
+      "parts": [
+        [
+          10,
+          2860,
+          260
+        ]
+      ],
+      "ocr_text": "候 収 書\n\nみなと交通\n\n乗車日 26/11/30\n\n連賃\\ 2.860\n\n合計 \\2860\n\n(内消費税等 1096 \\260)\n"
+    },
+    {
+      "image": "samples/taxi_photo.jpg",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.3秒）",
+      "correct": {
+        "date": true,
+        "payee": true,
+        "total": true,
+        "invoice_no": true,
+        "account": true,
+        "tax_mode": true,
+        "tax_parts": true
+      },
+      "got": {
+        "date": "2026-11-30",
+        "payee": "みなと交通",
+        "total": 2860,
+        "invoice_no": null,
+        "account": "旅費交通費",
+        "tax_mode": "inclusive"
+      },
+      "parts": [
+        [
+          10,
+          2860,
+          260
+        ]
+      ],
+      "ocr_text": "領 収 書\n\nみなと交通\n\n乗車日 26/11/30\n\n連賃\\2.860\n\n合計 \\2.860\n\n(内消費税等 106 \\260)\n"
+    }
+  ]
+}

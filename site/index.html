@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>領収書 → freee 取込CSV</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>領収書の画像 → freee 取込CSV</h1>
+  <p class="lead">領収書・レシートの画像を選ぶと、日付・支払先・合計・税率ごとの内訳・登録番号を読み取り、勘定科目の候補を付けて freee の取引インポート用CSVにします。</p>
+  <ul class="badges">
+    <li>画像はこのブラウザの中だけで処理し、どこにも送信しません</li>
+    <li>自主開発・合成データによる検証（実在の企業・顧客データは使っていません）</li>
+    <li>CSVの列の形式は未確認の仮のものです。freee に取り込む前に内容を確認してください</li>
+  </ul>
+</header>
+
+<main>
+  <section class="card" id="input">
+    <h2>1. 画像を選ぶ</h2>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="image/*">
+      <span>ここに画像をドロップ、またはタップして選択（スマホではカメラで撮影できます）</span>
+    </label>
+    <div class="row">
+      <span>サンプル（架空の領収書）:</span>
+      <span id="samples"></span>
+    </div>
+    <details>
+      <summary>OCR の代わりにテキストを貼り付ける</summary>
+      <textarea id="paste" rows="8" placeholder="領収書の文字をそのまま貼り付け"></textarea>
+      <button id="run-paste" disabled>このテキストを解析</button>
+    </details>
+    <p id="status" role="status">準備しています…</p>
+    <progress id="progress" max="1" value="0" hidden></progress>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <h2>2. 読み取り結果を確認して直す <span id="mode" class="mode"></span></h2>
+    <div class="cols">
+      <figure id="preview-wrap"><img id="preview" alt="選んだ画像"></figure>
+      <form id="form">
+        <label>日付 <input type="date" name="date"></label>
+        <label>支払先 <input type="text" name="payee"></label>
+        <label>合計（税込） <input type="number" name="total" min="0" step="1"></label>
+        <label>登録番号 <input type="text" name="invoice_no" placeholder="T＋13桁"></label>
+        <label>勘定科目 <input type="text" name="account" list="accounts"></label>
+        <datalist id="accounts"></datalist>
+        <label>税区分の決め方
+          <select name="tax_override">
+            <option value="">内訳の税率から決める</option>
+            <option value="exempt">非課税（切手など）</option>
+            <option value="none">対象外（印紙など）</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend>税率ごとの内訳</legend>
+          <table id="parts"><thead><tr><th>税率</th><th>対象額</th><th>税額</th></tr></thead><tbody></tbody></table>
+          <p class="hint" id="taxmode"></p>
+        </fieldset>
+        <button type="submit">直した内容で作り直す</button>
+      </form>
+    </div>
+    <h3>確認が必要な点</h3>
+    <ul id="issues"></ul>
+    <details><summary>OCR が読み取った文字</summary><pre id="ocrtext"></pre></details>
+  </section>
+
+  <section class="card" id="output" hidden>
+    <h2>3. freee 取込CSV</h2>
+    <p class="hint" id="fmt"></p>
+    <div class="scroll"><table id="rows"></table></div>
+    <div class="row">
+      <button id="dl-csv">CSVをダウンロード</button>
+      <button id="dl-json" class="secondary">JSONをダウンロード</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>処理の流れ: ブラウザ内OCR（Tesseract.js）→ ルールで項目を抽出・検査（JavaScript）→ 辞書で勘定科目を推定 → CSV。LLM は使っていません。</p>
+  <p><a href="THIRD_PARTY_NOTICES.txt">使用しているソフトウェアのライセンス</a></p>
+</footer>
+<script src="app-config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
