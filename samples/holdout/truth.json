@@ -1,0 +1,8 @@
+[
+  {"stem": "h1_cafe", "date": "2026-11-27", "payee": "喫茶こもれび", "total": 960, "invoice_no": "T9888888888888", "account": "会議費", "tax_mode": "inclusive", "tax_parts": [[10, 960, 87]]},
+  {"stem": "h2_book", "date": "2026-11-15", "payee": "サンプル書店駅前店", "total": 1980, "invoice_no": "T9999999999999", "account": "新聞図書費", "tax_mode": "inclusive", "tax_parts": [[10, 1980, 180]]},
+  {"stem": "h3_hotel", "date": "2026-11-10", "payee": "株式会社サンプルホテル", "total": 12100, "invoice_no": "T9888888888888", "account": "旅費交通費", "tax_mode": "inclusive", "tax_parts": [[10, 12100, 1100]]},
+  {"stem": "h4_store", "date": "2026-11-29", "payee": "サンプルストア北口店", "total": 980, "invoice_no": null, "account": "会議費", "tax_mode": "inclusive", "tax_parts": [[10, 440, 40], [8, 540, 40]]},
+  {"stem": "h5_stationery", "date": "2026-11-05", "payee": "有限会社サンプル文具", "total": 5500, "invoice_no": "T9999999999999", "account": "消耗品費", "tax_mode": "exclusive", "tax_parts": [[10, 5000, 500]]},
+  {"stem": "h6_parking", "date": "2026-11-25", "payee": "サンプルパーキング", "total": 600, "invoice_no": null, "account": "旅費交通費", "tax_mode": "inclusive", "tax_parts": [[10, 600, 54]]}
+]

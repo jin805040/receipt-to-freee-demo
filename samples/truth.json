@@ -1,0 +1,8 @@
+[
+  {"image": "mixed_scan.png", "date": "2026-11-28", "payee": "株式会社サンプルマート", "total": 1094, "invoice_no": "T9999999999999", "account": "消耗品費", "tax_mode": "inclusive", "tax_parts": [[10, 770, 70], [8, 324, 24]]},
+  {"image": "mixed_photo.jpg", "date": "2026-11-28", "payee": "株式会社サンプルマート", "total": 1094, "invoice_no": "T9999999999999", "account": "消耗品費", "tax_mode": "inclusive", "tax_parts": [[10, 770, 70], [8, 324, 24]]},
+  {"image": "handwritten_scan.png", "date": "2026-11-20", "payee": "一般社団法人サンプル研修センター", "total": 33000, "invoice_no": "T1234567890123", "account": "研修費", "tax_mode": "exclusive", "tax_parts": [[10, 30000, 3000]]},
+  {"image": "handwritten_photo.jpg", "date": "2026-11-20", "payee": "一般社団法人サンプル研修センター", "total": 33000, "invoice_no": "T1234567890123", "account": "研修費", "tax_mode": "exclusive", "tax_parts": [[10, 30000, 3000]]},
+  {"image": "taxi_scan.png", "date": "2026-11-30", "payee": "みなと交通", "total": 2860, "invoice_no": null, "account": "旅費交通費", "tax_mode": "inclusive", "tax_parts": [[10, 2860, 260]]},
+  {"image": "taxi_photo.jpg", "date": "2026-11-30", "payee": "みなと交通", "total": 2860, "invoice_no": null, "account": "旅費交通費", "tax_mode": "inclusive", "tax_parts": [[10, 2860, 260]]}
+]
