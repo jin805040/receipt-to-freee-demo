@@ -35,6 +35,16 @@ test("合計の読み違い（含 計）と、お買上商品数の行を合計�
   assert.notEqual(r2.total, 4);
 });
 
+test("AI が改行を消して1行で返しても取り出せる（合成の領収書で Mistral が実際に返した形）", () => {
+  const oneLine = "株式会社 サンプルマート 中央店 東京都架空区みなと1-2-3 TEL 03-0000-0000 登録番号 T9999999999999 2026年11月28日(土) 18:42 コピー用紙 ¥550 ボールペン ¥220 お茶 ※ ¥324 小計 ¥1,094 （10%対象 ¥770 内消費税 ¥70） （8%対象 ¥324 内消費税 ¥24） 合計 ¥1,094 お預り ¥2,000 お釣り ¥906 ※は軽減税率対象商品です";
+  const r = run(oneLine).receipt;
+  assert.equal(r.total, 1094);
+  assert.equal(r.date, "2026-11-28");
+  assert.equal(r.invoice_no, "T9999999999999");
+  assert.deepEqual(r.tax_parts.map((p) => [p.rate, p.base, p.tax]), [[10, 770, 70], [8, 324, 24]]);
+  assert.equal(r.tax_mode, "inclusive");
+});
+
 test("正規化: 文字間の空白・全角", () => {
   assert.equal(normalizeLine("合 計 ￥1, 094"), "合計¥1094");
   assert.deepEqual(amountsIn("（10%対象  ¥770  内消費税 ¥70）"), [770, 70]);

@@ -44,6 +44,11 @@ uv run python -m http.server 8765 --bind 127.0.0.1 --directory site   # ブラ�
 node scripts/eval_browser.mjs holdout             # ブラウザ内OCRの評価（Edge が必要。上のサーバーを起動しておく）
 ```
 
+## 作り方（手順書）
+同じデモを自分で作るための手順書を `docs/build-guide/` に置いています。
+- `BUILD_WITH_CLAUDE.md`: Claude Code に読み込ませて、ステップ順に作らせるための指示書
+- `手順書_レシートAI読み取りデモ.docx`: 手順ごとに「目的・やること・なぜそうするか・確認・つまずきやすい点」を解説した Word 版（`scripts/make_guide_docx.js` で作成）
+
 ## 評価
 `docs/evaluation.md` を参照してください。
 - 実物のレシート1枚: 画像を読めるAI（Mistral Small 3.1・Qwen3.8 27B・Llama 4 Scout）はどれも6項目すべて正解、ブラウザ内OCR は 2/6、小型の Moondream 3.1（9B）は 2/6。**1枚だけなので精度の判断には足りません**

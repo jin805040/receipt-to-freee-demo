@@ -38,7 +38,17 @@ export function normalizeLine(line) {
   return s.trim();
 }
 
-export const normalizeText = (text) => text.split(/\r?\n/).map(normalizeLine).filter(Boolean);
+// AI が改行を消して1行にまとめて返すことがある（Mistral で実際に発生）。¥ の金額が3つ以上ある長い行は、
+// 金額の後ろと、登録番号・TEL・日付・税率の括弧の前で分け直す
+function splitRunOn(line) {
+  if ((line.match(/[¥￥]/g) ?? []).length < 3) return [line];
+  return line
+    .replace(/([¥￥][\d,]+)[)）]?[ \t　]+/g, (m, amt) => (m.trimEnd().endsWith("）") || m.trimEnd().endsWith(")") ? m.trimEnd() : amt) + "\n")
+    .replace(/[ \t　]+(?=(登録番号|TEL|20\d{2}年|[（(]\d{1,2}[%％]))/g, "\n")
+    .split("\n");
+}
+
+export const normalizeText = (text) => text.split(/\r?\n/).flatMap(splitRunOn).map(normalizeLine).filter(Boolean);
 
 export function amountsIn(line) {
   // 行の中の金額（パーセント・日付・時刻・電話番号・登録番号は除く）
