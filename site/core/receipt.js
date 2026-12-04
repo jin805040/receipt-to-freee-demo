@@ -106,8 +106,10 @@ const TITLE = /^(領収[書証]|レシート|お?買上げ?明細|RECEIPT)$/i;
 const SKIP = /(様|御中|ありがとう|またのご|ご来店|TEL|電話|FAX|〒|http|www|但し|但|上記|登録番号|担当|レジ|No\.?\d|#\d)/i;
 const ORG = /(株式会社|有限会社|合同会社|合資会社|\(株\)|\(有\)|商店|商会|店$|店\s|堂|屋|ストア|マート|薬局|書店|ホテル|旅館|タクシー|交通|食堂|カフェ|珈琲|郵便局|事務所|センター|クリニック|サービス)/;
 const ADDRESS = /(都|道|府|県).{0,6}(市|区|町|村)|丁目|\d+-\d+/;
-const TOTAL_KEYS = ["総合計", "合計", "お買上", "お買い上げ", "領収金額", "ご請求", "お支払", "支払金額", "金額"];
-const TOTAL_NG = ["小計", "対象", "税", "お預", "預り", "釣", "点数", "割引"];
+// 「含計」「台計」は「合計」の読み違い（AI・OCR とも実物のレシートで発生）
+const TOTAL_KEYS = ["総合計", "合計", "含計", "台計", "お買上", "お買い上げ", "領収金額", "ご請求", "お支払", "支払金額", "金額"];
+// 「お買上商品数:4」「点数 3」のような個数の行を合計にしない
+const TOTAL_NG = ["小計", "対象", "税", "お預", "預り", "釣", "点数", "商品数", "個数", "買上点", "割引"];
 const has = (l, keys) => keys.some((k) => l.includes(k));
 
 export function emptyReceipt() {
@@ -130,19 +132,25 @@ export function parseText(text) {
   return r;
 }
 
+const MISREAD_TOTAL = ["含計", "台計"];
+
 function findTotal(lines) {
+  // ¥ の付いた金額（お預り・お釣りの行は除く）。見出しがない場合はこの最大を合計とする
+  const cands = lines.filter((l) => l.includes("¥") && !has(l, ["お預", "預り", "釣"])).flatMap(amountsIn);
+  const maxYen = cands.length ? Math.max(...cands) : null;
   for (const key of TOTAL_KEYS) {
     for (const [i, l] of lines.entries()) {
       if (l.includes(key) && !has(l, TOTAL_NG)) {
         let nums = amountsIn(l);
         if (!nums.length && i + 1 < lines.length) nums = amountsIn(lines[i + 1]);   // 「合計」と金額が別の行
-        if (nums.length) return nums.at(-1);
+        if (!nums.length) continue;
+        // 読み違いの見出しは金額も崩れていることが多い。小計などより小さければ使わない（合計は小計以上のはず）
+        if (MISREAD_TOTAL.includes(key) && maxYen !== null && nums.at(-1) < maxYen) continue;
+        return nums.at(-1);
       }
     }
   }
-  // 見出しがない場合: ¥ の付いた金額のうち最大のもの（お預り・お釣りの行は除く）
-  const cands = lines.filter((l) => l.includes("¥") && !has(l, ["お預", "預り", "釣"])).flatMap(amountsIn);
-  return cands.length ? Math.max(...cands) : null;
+  return maxYen;
 }
 
 function findTaxParts(lines) {

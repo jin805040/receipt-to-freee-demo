@@ -1,6 +1,6 @@
 {
   "set": "tune",
-  "date": "2026-12-03T23:23:01.575Z",
+  "date": "2026-12-04T05:08:57.471Z",
   "images": 6,
   "field_accuracy": 1,
   "all_fields_correct": 6,
@@ -16,7 +16,7 @@
   "results": [
     {
       "image": "samples/mixed_scan.png",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.7秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.7秒）",
       "correct": {
         "date": true,
         "payee": true,
@@ -50,7 +50,7 @@
     },
     {
       "image": "samples/mixed_photo.jpg",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.6秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.6秒）",
       "correct": {
         "date": true,
         "payee": true,
@@ -84,7 +84,7 @@
     },
     {
       "image": "samples/handwritten_scan.png",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.5秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.5秒）",
       "correct": {
         "date": true,
         "payee": true,
@@ -113,7 +113,7 @@
     },
     {
       "image": "samples/handwritten_photo.jpg",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.6秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.7秒）",
       "correct": {
         "date": true,
         "payee": true,
@@ -142,7 +142,7 @@
     },
     {
       "image": "samples/taxi_scan.png",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.2秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.2秒）",
       "correct": {
         "date": true,
         "payee": true,
@@ -171,7 +171,7 @@
     },
     {
       "image": "samples/taxi_photo.jpg",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.3秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.4秒）",
       "correct": {
         "date": true,
         "payee": true,

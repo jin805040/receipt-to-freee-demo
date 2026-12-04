@@ -1,6 +1,6 @@
 {
   "set": "holdout",
-  "date": "2026-12-03T23:23:12.173Z",
+  "date": "2026-12-04T05:08:51.085Z",
   "images": 12,
   "field_accuracy": 0.8333333333333334,
   "all_fields_correct": 5,
@@ -16,7 +16,7 @@
   "results": [
     {
       "image": "samples/holdout/h1_cafe_scan.png",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.5秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.5秒）",
       "correct": {
         "date": true,
         "payee": false,
@@ -45,7 +45,7 @@
     },
     {
       "image": "samples/holdout/h1_cafe_photo.jpg",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.5秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.5秒）",
       "correct": {
         "date": true,
         "payee": false,
@@ -68,7 +68,7 @@
     },
     {
       "image": "samples/holdout/h2_book_scan.png",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.3秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.3秒）",
       "correct": {
         "date": true,
         "payee": true,
@@ -97,7 +97,7 @@
     },
     {
       "image": "samples/holdout/h2_book_photo.jpg",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.5秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.5秒）",
       "correct": {
         "date": true,
         "payee": true,
@@ -126,7 +126,7 @@
     },
     {
       "image": "samples/holdout/h3_hotel_scan.png",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.4秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.4秒）",
       "correct": {
         "date": true,
         "payee": true,
@@ -155,7 +155,7 @@
     },
     {
       "image": "samples/holdout/h3_hotel_photo.jpg",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.5秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.5秒）",
       "correct": {
         "date": true,
         "payee": true,
@@ -178,7 +178,7 @@
     },
     {
       "image": "samples/holdout/h4_store_scan.png",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.3秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.3秒）",
       "correct": {
         "date": true,
         "payee": true,
@@ -207,7 +207,7 @@
     },
     {
       "image": "samples/holdout/h4_store_photo.jpg",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.5秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.5秒）",
       "correct": {
         "date": true,
         "payee": true,
@@ -241,7 +241,7 @@
     },
     {
       "image": "samples/holdout/h5_stationery_scan.png",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.3秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.3秒）",
       "correct": {
         "date": true,
         "payee": false,
@@ -270,7 +270,7 @@
     },
     {
       "image": "samples/holdout/h5_stationery_photo.jpg",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.4秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.5秒）",
       "correct": {
         "date": true,
         "payee": true,
@@ -299,7 +299,7 @@
     },
     {
       "image": "samples/holdout/h6_parking_scan.png",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.2秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.2秒）",
       "correct": {
         "date": true,
         "payee": true,
@@ -328,7 +328,7 @@
     },
     {
       "image": "samples/holdout/h6_parking_photo.jpg",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.3秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR（Tesseract.js・送信なし）・0.3秒）",
       "correct": {
         "date": true,
         "payee": true,

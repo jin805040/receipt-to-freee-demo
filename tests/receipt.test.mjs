@@ -26,6 +26,15 @@ test("表のコピー（タブ区切り）: 見出し＋税率ごとの行、空
   assert.equal(toTsv([{ a: "x\ty", b: "" }]), "a\nx y\n");
 });
 
+test("合計の読み違い（含 計）と、お買上商品数の行を合計にしない（架空のレシート）", () => {
+  const t = "テスト商店\n登録番号 T1234567890123\n2026/12/3(木) 14:19\nお茶 118\n小 計 ¥714\n外税8%対象額 ¥714\n外税8% ¥57\n含 計 ¥771\n支払 ¥771\nお買上商品数:4\n";
+  const r = run(t).receipt;
+  assert.equal(r.total, 771);
+  assert.equal(r.tax_mode, "exclusive");
+  const r2 = run(t.replace("含 計 ¥771\n", "")).receipt;          // 合計の行が無くても個数は拾わない
+  assert.notEqual(r2.total, 4);
+});
+
 test("正規化: 文字間の空白・全角", () => {
   assert.equal(normalizeLine("合 計 ￥1, 094"), "合計¥1094");
   assert.deepEqual(amountsIn("（10%対象  ¥770  内消費税 ¥70）"), [770, 70]);
