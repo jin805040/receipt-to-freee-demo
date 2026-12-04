@@ -20,7 +20,7 @@
 
 | 段階 | 処理 | 使う技術 |
 |---|---|---|
-| 読み取り（AI） | 画像を縮小して中継サーバーへ → 文字にそのまま書き起こす | Cloudflare Workers AI の Qwen3.8 27B（Apache-2.0）。中継サーバーは `worker/` |
+| 読み取り（AI） | 画像を縮小して中継サーバーへ → 文字にそのまま書き起こす | Cloudflare Workers AI の Mistral Small 3.1 24B（既定）か Qwen3.8 27B を選べる（どちらも Apache-2.0）。中継サーバーは `worker/` |
 | 読み取り（ブラウザ内） | 画像の下処理 → 文字認識 | Tesseract.js 7.0.0（WebAssembly）＋ tessdata_fast の日本語データ |
 | 抽出 | 読み違いの補正 → 日付・合計・内訳・登録番号・支払先 | `site/core/receipt.js`（依存なし。ルールのみ）。どちらの読み取りでも共通 |
 | 検査 | 合計と内訳の照合、税額の計算チェック、日付の範囲、登録番号の検査用数字 | 同上 |
@@ -28,7 +28,7 @@
 | 出力 | 確認画面で直す → freee 取込CSV・JSON | 同上 |
 
 - AI は文字の書き起こしだけに使い、項目の判断・検査・科目はルールで行います
-- 公開デモを止めないための制限（中継サーバー）: 1人1日5回・全体で1日40回・ロボット対策（Cloudflare Turnstile）・画像サイズの上限・停止スイッチ。詳細は `docs/vlm-operations.md`
+- 公開デモを止めないための制限（中継サーバー）: 1人1日 AI 合わせて3回・全体で1日60回・ロボット対策（Cloudflare Turnstile）・画像サイズの上限・停止スイッチ。詳細は `docs/vlm-operations.md`
 
 ## 動かし方（ローカル）
 
@@ -42,12 +42,12 @@ node scripts/eval_browser.mjs holdout             # ブラウザ内OCRの評価�
 
 ## 評価
 `docs/evaluation.md` を参照してください。
-- 実物のレシート1枚: 画像を読めるAI（Qwen3.8）は6項目すべて正解、ブラウザ内OCR は 2/6。**1枚だけなので精度の判断には足りません**
+- 実物のレシート1枚: 画像を読めるAI（Mistral Small 3.1・Qwen3.8 27B・Llama 4 Scout）はどれも6項目すべて正解、ブラウザ内OCR は 2/6、小型の Moondream 3.1（9B）は 2/6。**1枚だけなので精度の判断には足りません**
 - 合成画像12枚（ブラウザ内OCR）: 項目ごとの正解率 83%・全項目正解 5/12
 
 **読み取った結果は、必ず人が確認してから使ってください。**
 
 ## 未確認・制限
 - freee 取込CSVの列名・並び・税区分の表記は**未確認の仮のもの**です（`site/config/export_freee.json` の `verified: false`）
-- 1枚あたりの AI の使用量（Neurons）は実測していません。上限に達した日は、ブラウザ内OCR を案内します
+- AI の使用量は合成画像1枚でだけ測りました（Mistral 43・Qwen 95 Neurons）。上限に達した日は、ブラウザ内OCR を案内します
 - 使っているソフトウェアのライセンスは `site/THIRD_PARTY_NOTICES.txt` にあります

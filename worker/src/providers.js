@@ -1,5 +1,5 @@
 // 読み取りAIの差し替え口。どれも read(bytes, mediaType, env) → { text, model } の形にする。
-// 公開用は cf-qwen（2026-12-04 決定。実物のレシートで6項目すべて正解・Apache-2.0・学習に使わない）。他は比較用。
+// 公開用は cf-mistral（既定）と cf-qwen（選択可）（2026-12-04 ユーザー決定）。他は比較用。
 
 // 全ての提供元で共通の指示: レシートの文字をそのまま書き起こす（項目の判断はページ側のルールで行う）
 export const TRANSCRIBE_PROMPT = [
@@ -27,8 +27,9 @@ async function workersAiRun(model, input, env) {
   return d.result;
 }
 
-function workersAi(model) {
+function workersAi(model, label) {
   return {
+    label: label ?? model,
     async read(bytes, mediaType, env) {
       const input = {
         messages: [{ role: "user", content: [
@@ -47,11 +48,26 @@ function workersAi(model) {
 
 export const providers = {
   // モデルIDは 2026-12-04 に wrangler ai models list で確認（画像入力 vision=true のもの）
-  "cf-qwen": workersAi("@cf/qwen/qwen3.8-27b"),
+  // 公開用: 既定は Mistral（Qwen と同じ精度で使用量が半分以下＝2026-12-04 測定）。Qwen も選べる。どちらも Apache-2.0
+  "cf-mistral": workersAi("@cf/mistralai/mistral-small-3.1-24b-instruct", "画像を読めるAI・Mistral Small 3.1（中継サーバーに送信）"),
+  "cf-qwen": workersAi("@cf/qwen/qwen3.8-27b", "画像を読めるAI・Qwen3.8 27B（中継サーバーに送信）"),
   "cf-gemma4": workersAi("@cf/google/gemma-4-26b-a4b-it"),
   "cf-llama4": workersAi("@cf/meta/llama-4-scout-17b-16e-instruct"),
-  "cf-mistral": workersAi("@cf/mistralai/mistral-small-3.1-24b-instruct"),
   "cf-llama32": workersAi("@cf/meta/llama-3.2-11b-vision-instruct"),
+  // Qwen3.8 27B より小さい候補（2026-12-04 追加・比較用）
+  "cf-apertus": workersAi("@cf/swiss-ai/apertus-v1.5-8b"),
+  // Moondream は入力の形が違う（task・image・question。2026-12-04 にモデルの schema で確認）
+  "cf-moondream": {
+    async read(bytes, mediaType, env) {
+      const out = await workersAiRun("@cf/moondream/moondream3.1-9B-A2B", {
+        task: "query", image: `data:${mediaType};base64,${toBase64(bytes)}`, // 日本語の指示だと指示文を書き写してしまうため英語で指示する
+        question: "Transcribe all text in this Japanese receipt exactly as printed, line by line, including ¥, commas, % and ※. Output only the text.",
+        reasoning: false, temperature: 0, max_tokens: 4096, stream: false,
+      }, env);
+      const text = out?.answer ?? out?.result?.answer ?? out?.response ?? "";
+      return { model: "moondream3.1-9B-A2B", text: typeof text === "string" ? text : JSON.stringify(text) };
+    },
+  },
   // 試験用: 画像を読まずに決まった文字を返す（中継サーバーの動作確認用。外部には送らない）
   mock: {
     async read(bytes) {

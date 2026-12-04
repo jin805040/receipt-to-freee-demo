@@ -17,12 +17,15 @@ binding = "AI"
 
 [vars]
 # ここは公開用の値。ローカル試験は scripts/dev_local.ps1 が --var で上書きする（Turnstile 省略・回数上限の緩和など）
-PROVIDER = "cf-qwen"
+# 既定の読み取りAI と、画面で選べる追加のAI（回数は合算）
+PROVIDER = "cf-mistral"
+ALLOWED_PROVIDERS = "cf-qwen"
 # 同じURLの画面からは常に許可する。ここには別の場所の画面だけを書く（公開時は無し）
 ALLOWED_ORIGINS = ""
-PER_IP_DAILY = "5"
-# 全体の1日上限: Workers AI 無料枠 10,000 Neurons ÷ 1枚 約200（見積もり）≒ 50 より少なめにする
-GLOBAL_DAILY = "40"
+# 1人（IP）1日の回数: AI 全モデル合わせて3回（2026-12-04 ユーザー指示）
+PER_IP_DAILY = "3"
+# 全体の1日上限: 無料枠 10,000 Neurons ÷ 1枚 最大約150（Qwen 実測 95 を実物用に多めに見る）≒ 66 より少なめ
+GLOBAL_DAILY = "60"
 MAX_IMAGE_BYTES = "1500000"
 ENABLED = "true"
 # Turnstile のサイトキー（公開してよい値。許可ホスト名 receipt-to-freee.jin805040.workers.dev）。画面は /api/health から受け取る

@@ -23,47 +23,51 @@ function loadTurnstile() {
   });
 }
 
-export function createVlmReader(cfg) {
+// 中継サーバーの /health が返す一覧（既定のAIが先頭）から、AIごとの読み取り部品を作る。
+// 中継サーバーが無い・止まっている場合は空の一覧（＝AIは選択肢に出ない）。回数は中継サーバー側で全AI合算
+export async function createVlmReaders(cfg) {
+  if (!cfg.endpoint) return [];                                  // 中継サーバーが未設定なら使わない
+  const base = cfg.endpoint.replace(/\/$/, "");
+  // GitHub Pages など中継サーバーのない場所では 404 になり、使わない
+  const res = await fetch(base + "/health", { cache: "no-store" }).catch(() => null);
+  const h = res?.ok ? await res.json().catch(() => null) : null;
+  if (!h?.ok || h.enabled === false) return [];
+  const siteKey = cfg.turnstileSiteKey || h.turnstileSiteKey || "";
   let widgetId = null;
+  if (siteKey) {
+    await loadTurnstile();
+    const box = document.getElementById(cfg.turnstileContainer ?? "turnstile-box");
+    widgetId = window.turnstile.render(box, { sitekey: siteKey, size: "flexible", execution: "execute" });
+  }
   const getToken = async () => {
-    if (!cfg.turnstileSiteKey) return "";                       // ローカル試験では使わない
+    if (!siteKey) return "";                                     // ローカル試験では使わない
     window.turnstile.reset(widgetId);
     window.turnstile.execute(widgetId);
     return await new Promise((ok, ng) => {
       const t0 = Date.now();
       const tick = () => {
         const tok = window.turnstile.getResponse(widgetId);
-        if (tok) ok(tok); else if (Date.now() - t0 > 30000) ng(new Error("ロボット対策の確認が終わりません")); else setTimeout(tick, 300);
+        if (tok) ok(tok); else if (Date.now() - t0 > 60000) ng(new Error("ロボット対策の確認が終わりません。ページを読み込み直してください")); else setTimeout(tick, 300);
       };
       tick();
     });
   };
-  return {
-    id: "vlm",
-    label: cfg.label ?? "画像を読めるAI（中継サーバーに送信）",
+  const list = h.providers?.length ? h.providers : [{ id: h.provider, label: cfg.label }];
+  return list.map((p, i) => ({
+    id: i === 0 ? "vlm" : `vlm-${p.id}`,                         // 既定のAIは "vlm"（?reader=vlm で選べる）
+    label: p.label ?? cfg.label ?? "画像を読めるAI（中継サーバーに送信）",
     sendsImage: true,
-    async init() {
-      if (!cfg.endpoint) return false;                           // 中継サーバーが未設定なら使わない
-      // 中継サーバーが動いているかを確かめる。GitHub Pages など中継サーバーのない場所では 404 になり、使わない
-      const res = await fetch(cfg.endpoint.replace(/\/$/, "") + "/health", { cache: "no-store" }).catch(() => null);
-      const h = res?.ok ? await res.json().catch(() => null) : null;
-      if (!h?.ok || h.enabled === false) return false;
-      if (!cfg.turnstileSiteKey && h.turnstileSiteKey) cfg.turnstileSiteKey = h.turnstileSiteKey;
-      if (cfg.turnstileSiteKey) {
-        await loadTurnstile();
-        const box = document.getElementById(cfg.turnstileContainer ?? "turnstile-box");
-        widgetId = window.turnstile.render(box, { sitekey: cfg.turnstileSiteKey, size: "flexible", execution: "execute" });
-      }
-      return true;
-    },
+    perIpDaily: h.perIpDaily,
+    async init() { return true; },
     async read(file) {
       const body = new FormData();
       body.append("image", await shrink(file), "receipt.jpg");
       body.append("token", await getToken());
-      const res = await fetch(cfg.endpoint.replace(/\/$/, "") + "/read", { method: "POST", body });
+      if (p.id) body.append("model", p.id);
+      const res = await fetch(base + "/read", { method: "POST", body });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message ?? `中継サーバーのエラー（${res.status}）`);
       return { text: data.text, model: data.model, remaining: data.remaining };
     },
-  };
+  }));
 }

@@ -55,6 +55,27 @@ test("方式A: 同じURLの画面から /api/read で使え、画面のファイ
   assert.equal(await (await worker.fetch(new Request("https://app.example/index.html"), baseEnv({ ASSETS: assets }))).text(), "page");
 });
 
+test("読み取りAIは許可した一覧から選べ、回数は全モデル合算", async () => {
+  const env = baseEnv({ PROVIDER: "mock", ALLOWED_PROVIDERS: "mock2", PER_IP_DAILY: "3", GLOBAL_DAILY: "10" });
+  const { providers } = await import("../worker/src/providers.js");
+  providers.mock2 = { label: "試験2", read: async () => ({ model: "mock2", text: "x" }) };
+  const h = await (await worker.fetch(new Request("https://w.example/api/health"), env)).json();
+  assert.deepEqual(h.providers.map((p) => p.id), ["mock", "mock2"]);
+  assert.equal(h.perIpDaily, 3);
+  const withModel = (m) => {
+    const f = new FormData();
+    f.append("image", new Blob([new Uint8Array(10)], { type: "image/jpeg" }), "r.jpg");
+    if (m) f.append("model", m);
+    return new Request("https://w.example/api/read", { method: "POST", body: f, headers: { origin: ORIGIN, "cf-connecting-ip": "m" } });
+  };
+  assert.equal((await (await worker.fetch(withModel("mock2"), env)).json()).model, "mock2");
+  assert.equal((await (await worker.fetch(withModel(null), env)).json()).model, "mock");
+  assert.equal((await worker.fetch(withModel("cf-qwen"), env)).status, 400);           // 一覧にないAI
+  assert.equal((await worker.fetch(withModel("mock"), env)).status, 200);              // 3回目
+  assert.equal((await worker.fetch(withModel("mock2"), env)).status, 429);             // 合算で4回目は止まる
+  delete providers.mock2;
+});
+
 test("停止スイッチ・サイズ・形式・Turnstile", async () => {
   assert.equal((await worker.fetch(post(), baseEnv({ ENABLED: "false" }))).status, 503);
   assert.equal((await worker.fetch(post({ size: 2000 }), baseEnv({ MAX_IMAGE_BYTES: "1000" }))).status, 413);

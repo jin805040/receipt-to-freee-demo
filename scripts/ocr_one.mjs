@@ -16,7 +16,8 @@ const upload = process.env.UPLOAD === "1";
 const edge = process.env.EDGE ?? "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const port = 9336;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const proc = spawn(edge, ["--headless=new", "--disable-gpu", `--remote-debugging-port=${port}`,
+// HEADED=1 なら画面を表示して動かす（公開URLの Turnstile はヘッドレスを止めるため）
+const proc = spawn(edge, [...(process.env.HEADED === "1" ? [] : ["--headless=new"]), "--disable-gpu", `--remote-debugging-port=${port}`,
   `--user-data-dir=${mkdtempSync(join(tmpdir(), "p05one-"))}`, "about:blank"], { stdio: "ignore" });
 let wsUrl;
 for (let i = 0; i < 50 && !wsUrl; i++) {

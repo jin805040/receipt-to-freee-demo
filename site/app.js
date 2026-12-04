@@ -2,7 +2,7 @@
 // 読み取り部品だけを差し替えられる: ブラウザ内OCR（送信なし）／画像を読めるAI（中継サーバーに送信。設定したときだけ）
 import * as core from "./core/receipt.js";
 import { createTesseractReader } from "./readers/tesseract.js";
-import { createVlmReader } from "./readers/vlm.js";
+import { createVlmReaders } from "./readers/vlm.js";
 
 const cfg = window.APP_CONFIG;
 const $ = (id) => document.getElementById(id);
@@ -35,17 +35,18 @@ async function initReaders() {
   if (vlmParam && ["127.0.0.1", "localhost"].includes(location.hostname) && /^http:\/\/127\.0\.0\.1:\d+(\/api)?$/.test(vlmParam)) {
     cfg.vlm = { ...cfg.vlm, endpoint: vlmParam };
   }
-  if (cfg.vlm?.endpoint) cands.push(createVlmReader(cfg.vlm));
   for (const r of cands) {
     try { if (await r.init(onProgress)) readers.push(r); } catch (e) { console.warn(r.id, e); }
   }
+  // 画像を読めるAI（使えるときは先頭＝既定。2026-12-04 ユーザー決定）
+  try { if (cfg.vlm?.endpoint) readers.unshift(...await createVlmReaders(cfg.vlm)); } catch (e) { console.warn("vlm", e); }
   const sel = $("reader");
   for (const r of readers) {
     const o = document.createElement("option"); o.value = r.id; o.textContent = r.label; sel.appendChild(o);
   }
   const want = new URLSearchParams(location.search).get("reader");
-  // 既定は画像を読めるAI（使える場合。2026-12-04 ユーザー決定）。中継サーバーが無い・止まっている場合はブラウザ内OCR
-  reader = readers.find((r) => r.id === want) ?? readers.find((r) => r.id === "vlm") ?? readers[0] ?? null;
+  // 既定は先頭（AI が使えれば Mistral、無ければブラウザ内OCR）
+  reader = readers.find((r) => r.id === want) ?? readers[0] ?? null;
   if (reader) sel.value = reader.id;
   $("reader-row").hidden = readers.length < 2;
   sel.addEventListener("change", () => { reader = readers.find((r) => r.id === sel.value); showSendNotice(); });
@@ -56,6 +57,10 @@ async function initReaders() {
 // 画像を外に送る読み取り部品のときは、送ることをはっきり表示する
 function showSendNotice() {
   $("send-notice").hidden = !reader?.sendsImage;
+  if (reader?.sendsImage) {
+    $("send-notice").textContent = "この方式では、画像を中継サーバー経由で読み取りAIの提供元（Cloudflare Workers AI）に送信します（保存はしません）。"
+      + `画像を読めるAIは、どのモデルも合わせて1人1日${reader.perIpDaily ?? 3}回までです。個人情報が写っている画像は使わないでください。`;
+  }
   // 選んだ方式に合わせて、送信の有無と処理の流れの説明を変える（送る方式なのに「送信しません」と出さない）
   $("badge-send").textContent = reader?.sendsImage
     ? "選んだ方式では、画像を中継サーバー経由で読み取りAIに送信します（保存はしません）"

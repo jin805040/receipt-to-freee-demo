@@ -47,6 +47,10 @@ async function takeQuota(ip, env) {
   return { ok: true, remaining: Math.min(perIp - nIp - 1, global - nAll - 1) };
 }
 
+// 画面で選べる読み取りAI: 既定（PROVIDER）を先頭に、ALLOWED_PROVIDERS（カンマ区切り）を続ける。回数は全モデル合算
+const selectable = (env) => [...new Set([env.PROVIDER ?? "mock", ...(env.ALLOWED_PROVIDERS ?? "").split(",").map((s) => s.trim()).filter(Boolean)])]
+  .filter((id) => providers[id]);
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -56,7 +60,9 @@ export default {
     const cors = corsHeaders(req, env);
     if (req.method === "OPTIONS") return cors ? new Response(null, { status: 204, headers: cors }) : new Response(null, { status: 403 });
     if (path === "/health") {
-      return json({ ok: true, enabled: env.ENABLED !== "false", provider: env.PROVIDER, turnstileSiteKey: env.TURNSTILE_SITE_KEY ?? "" }, 200, cors ?? {});
+      return json({ ok: true, enabled: env.ENABLED !== "false", provider: env.PROVIDER, perIpDaily: Number(env.PER_IP_DAILY ?? 5),
+        providers: selectable(env).map((id) => ({ id, label: providers[id]?.label ?? id })),
+        turnstileSiteKey: env.TURNSTILE_SITE_KEY ?? "" }, 200, cors ?? {});
     }
     if (path !== "/read" || req.method !== "POST") return json({ message: "見つかりません" }, 404, cors ?? {});
     if (!cors) return json({ message: "このページからは使えません" }, 403);
@@ -71,17 +77,22 @@ export default {
     if (!["image/jpeg", "image/png", "image/webp"].includes(image.type)) return json({ message: "JPEG・PNG・WebP の画像だけ受け付けます" }, 415, cors);
     if (image.size > maxBytes) return json({ message: "画像が大きすぎます" }, 413, cors);
 
+    // 読み取りAIの選択: 許可した一覧（既定 PROVIDER ＋ ALLOWED_PROVIDERS）の中だけ。指定なしは既定
+    const want = form.get("model");
+    if (want && !selectable(env).includes(want)) return json({ message: "選べない読み取りAIです" }, 400, cors);
+    const pid = want || env.PROVIDER || "mock";
+
     const ip = req.headers.get("cf-connecting-ip") ?? "local";
     if (!(await verifyTurnstile(form.get("token"), ip, env))) return json({ message: "ロボット対策の確認に失敗しました。ページを読み込み直してください" }, 403, cors);
     const q = await takeQuota(ip, env);
     if (!q.ok) {
       const message = q.reason === "global"
         ? "本日のデモの上限に達しました。明日また試すか、ブラウザ内OCRを使ってください"
-        : "この端末からの本日の回数の上限に達しました。ブラウザ内OCRは回数の制限なく使えます";
+        : `この端末からの本日の回数の上限（AI 合わせて${env.PER_IP_DAILY ?? 5}回）に達しました。ブラウザ内OCRは回数の制限なく使えます`;
       return json({ message, remaining: 0 }, 429, cors);
     }
 
-    const provider = providers[env.PROVIDER ?? "mock"];
+    const provider = providers[pid];
     if (!provider) return json({ message: "読み取りAIの設定がありません" }, 500, cors);
     try {
       const bytes = new Uint8Array(await image.arrayBuffer());
