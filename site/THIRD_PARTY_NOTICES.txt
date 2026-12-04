@@ -5,6 +5,12 @@ P05 のデモサイト（site/）に同梱している第三者のソフトウ�
 状態: 公式配布物（npm の tesseract.js@7.0.0・tesseract.js-core@7.0.0、改変なし）をそのまま同梱する方針で確定
       （2026-12-01 ユーザー判断「案2」）。各ライブラリの公式 LICENSE / COPYING 等の全文は収録済み。
 
+同梱していない外部サービス（Cloudflare Workers 版で「画像を読めるAI」を選んだときだけ使う。2026-12-04 追記）:
+  - Cloudflare Workers AI のモデル Qwen3.8 27B（@cf/qwen/qwen3.8-27b）。モデルのライセンスは Apache-2.0
+    （https://huggingface.co/Qwen/Qwen3.8-27B）。重みは同梱・配布せず、Cloudflare の API で推論する
+  - Cloudflare Turnstile（ロボット対策。https://challenges.cloudflare.com から読み込む）
+  - どちらも Cloudflare のサービス規約に従う。GitHub Pages 版では使わない
+
 収録の範囲と、ソースの入手先で示しているもの:
   - 各ソースファイルの冒頭にだけ書かれている個別の許諾文は、ここに転記していない。該当するのは、musl の
     COPYRIGHT が「許諾文はソースファイル内」としている TRE 正規表現（src/regex、BSD-2条項）・DES crypt（BSD）・

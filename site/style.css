@@ -49,3 +49,6 @@ pre { white-space: pre-wrap; background: var(--bg); padding: 8px; border-radius:
 progress { width: 100%; }
 footer { color: var(--muted); font-size: .85rem; padding-bottom: 32px; }
 footer a { color: var(--accent); }
+
+.notice { border-left: 4px solid var(--warn); padding: 6px 10px; background: var(--badge); font-size: .9rem; margin: 8px 0; }
+

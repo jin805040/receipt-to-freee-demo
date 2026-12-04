@@ -123,3 +123,15 @@ test("品名に OCR のくずれと登録番号の行を入れない", () => {
   const r = run(read("./fixtures/ocr_mixed_photo.txt")).receipt;
   assert.deepEqual(r.items, ["コピー用紙", "ボールペン", "お茶"]);
 });
+
+test("チェーン店のレシート（店名と支店名が別の行・日付に空白・外税）", () => {
+  const t = ["さんぷるまーと", "架空駅西口店", "TEL00-0000-0000", "領収証", "登録番号 T9999999999999",
+    "レジ0001 2026/11/ 2(月) 10:00", "ブレンドコーヒー 118※", "小 計 ¥118", "外税 8%対象額 ¥118", "外税 8% ¥9", "合 計 ¥127"].join("\n");
+  const r = run(t).receipt;
+  assert.equal(r.date, "2026-11-02");
+  assert.equal(r.payee, "さんぷるまーと 架空駅西口店");
+  assert.equal(r.total, 127);
+  assert.equal(r.tax_mode, "exclusive");
+  assert.deepEqual(r.tax_parts.map((p) => [p.rate, p.base, p.tax]), [[8, 118, 9]]);
+  assert.notEqual(r.account, "旅費交通費");   // 支店名の「駅」で交通費にしない
+});

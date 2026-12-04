@@ -1,0 +1,12 @@
+{
+  "name": "receipt-reader-relay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "whoami": "wrangler whoami"
+  },
+  "devDependencies": {
+    "wrangler": "4.165.0"
+  }
+}

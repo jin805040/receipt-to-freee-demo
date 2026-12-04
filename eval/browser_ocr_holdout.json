@@ -1,15 +1,15 @@
 {
   "set": "holdout",
-  "date": "2026-12-01T12:27:50.150Z",
+  "date": "2026-12-03T23:23:12.173Z",
   "images": 12,
-  "field_accuracy": 0.8095238095238095,
-  "all_fields_correct": 4,
+  "field_accuracy": 0.8333333333333334,
+  "all_fields_correct": 5,
   "by_field": {
     "date": 1,
     "payee": 0.75,
     "total": 0.8333333333333334,
     "invoice_no": 1,
-    "account": 0.75,
+    "account": 0.9166666666666666,
     "tax_mode": 0.5833333333333334,
     "tax_parts": 0.75
   },
@@ -74,7 +74,7 @@
         "payee": true,
         "total": false,
         "invoice_no": true,
-        "account": false,
+        "account": true,
         "tax_mode": false,
         "tax_parts": true
       },
@@ -83,7 +83,7 @@
         "payee": "サンプル書店駅前店",
         "total": 11980,
         "invoice_no": "T9999999999999",
-        "account": "旅費交通費",
+        "account": "新聞図書費",
         "tax_mode": null
       },
       "parts": [
@@ -103,7 +103,7 @@
         "payee": true,
         "total": true,
         "invoice_no": true,
-        "account": false,
+        "account": true,
         "tax_mode": true,
         "tax_parts": true
       },
@@ -112,7 +112,7 @@
         "payee": "サンプル書店駅前店",
         "total": 1980,
         "invoice_no": "T9999999999999",
-        "account": "旅費交通費",
+        "account": "新聞図書費",
         "tax_mode": "inclusive"
       },
       "parts": [
@@ -270,7 +270,7 @@
     },
     {
       "image": "samples/holdout/h5_stationery_photo.jpg",
-      "mode": "実際の読み取り（ブラウザ内OCR・0.5秒）",
+      "mode": "実際の読み取り（ブラウザ内OCR・0.4秒）",
       "correct": {
         "date": true,
         "payee": true,

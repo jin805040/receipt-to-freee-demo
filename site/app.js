@@ -1,24 +1,20 @@
-// 画像 → ブラウザ内OCR → ルール処理（core/receipt.js）→ 確認・修正 → freee 取込CSV。どこにも送信しない。
+// 画像 → 読み取り部品（readers/）→ ルール処理（core/receipt.js）→ 確認・修正 → freee 取込CSV。
+// 読み取り部品だけを差し替えられる: ブラウザ内OCR（送信なし）／画像を読めるAI（中継サーバーに送信。設定したときだけ）
 import * as core from "./core/receipt.js";
+import { createTesseractReader } from "./readers/tesseract.js";
+import { createVlmReader } from "./readers/vlm.js";
 
 const cfg = window.APP_CONFIG;
 const $ = (id) => document.getElementById(id);
 let ACC = null, EXP = null;   // 勘定科目の辞書と CSV の形式（config/*.json）
-let ocr = null;       // Tesseract.js の worker（部品が置かれていない場合は null）
+const readers = [];   // 使える読み取り部品
+let reader = null;    // 選ばれている読み取り部品
 let last = null;       // 直近の結果（JSON）
 let lastText = "";
 
 function setStatus(msg, cls = "") {
   $("status").textContent = msg;
   $("status").className = cls;
-}
-
-function loadScript(src) {
-  return new Promise((ok, ng) => {
-    const s = document.createElement("script");
-    s.src = src; s.onload = ok; s.onerror = () => ng(new Error(src + " を読み込めません"));
-    document.head.appendChild(s);
-  });
 }
 
 async function initConfig() {
@@ -30,57 +26,63 @@ async function initConfig() {
   }
 }
 
-async function initOcr() {
-  try {
-    await loadScript(cfg.tesseract.script);
-  } catch {
-    return false;   // OCR の部品が未配置（ライセンス審査中など）。テキスト貼り付けとサンプルは使える
+// 読み取り部品を準備する。使えたものだけを選択肢に出す（1つだけなら選択肢は出さない）
+async function initReaders() {
+  const onProgress = (p) => { $("progress").hidden = false; $("progress").value = p; };
+  const cands = [createTesseractReader(cfg.tesseract)];
+  // ローカルでの試験だけ ?vlm=http://127.0.0.1:8787 で中継サーバーを指定できる（公開ページでは無効）
+  const vlmParam = new URLSearchParams(location.search).get("vlm");
+  if (vlmParam && ["127.0.0.1", "localhost"].includes(location.hostname) && /^http:\/\/127\.0\.0\.1:\d+(\/api)?$/.test(vlmParam)) {
+    cfg.vlm = { ...cfg.vlm, endpoint: vlmParam };
   }
-  const head = await fetch(cfg.tesseract.langPath + cfg.tesseract.lang + ".traineddata", { method: "HEAD" }).catch(() => null);
-  if (!head || !head.ok) return false;   // 日本語の学習データが未配置
-  ocr = await window.Tesseract.createWorker(cfg.tesseract.lang, 1, {
-    workerPath: cfg.tesseract.workerPath,
-    corePath: cfg.tesseract.corePath,
-    langPath: cfg.tesseract.langPath,
-    gzip: false,                 // tessdata_fast の .traineddata を圧縮せずに置く
-    logger: (m) => {
-      if (m.status === "recognizing text") {
-        $("progress").hidden = false; $("progress").value = m.progress;
-      }
-    },
-  });
-  return true;
+  if (cfg.vlm?.endpoint) cands.push(createVlmReader(cfg.vlm));
+  for (const r of cands) {
+    try { if (await r.init(onProgress)) readers.push(r); } catch (e) { console.warn(r.id, e); }
+  }
+  const sel = $("reader");
+  for (const r of readers) {
+    const o = document.createElement("option"); o.value = r.id; o.textContent = r.label; sel.appendChild(o);
+  }
+  const want = new URLSearchParams(location.search).get("reader");
+  // 既定は画像を読めるAI（使える場合。2026-12-04 ユーザー決定）。中継サーバーが無い・止まっている場合はブラウザ内OCR
+  reader = readers.find((r) => r.id === want) ?? readers.find((r) => r.id === "vlm") ?? readers[0] ?? null;
+  if (reader) sel.value = reader.id;
+  $("reader-row").hidden = readers.length < 2;
+  sel.addEventListener("change", () => { reader = readers.find((r) => r.id === sel.value); showSendNotice(); });
+  showSendNotice();
+  return readers.length > 0;
 }
 
-// 読み取り前の下処理: 長辺を約1800pxにそろえ、グレースケール化してコントラストを上げる
-async function preprocess(file) {
-  const img = await createImageBitmap(file);
-  const scale = Math.min(2.5, 1800 / Math.max(img.width, img.height));
-  const c = document.createElement("canvas");
-  c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-  const g = c.getContext("2d");
-  g.drawImage(img, 0, 0, c.width, c.height);
-  const d = g.getImageData(0, 0, c.width, c.height);
-  for (let i = 0; i < d.data.length; i += 4) {
-    const y = 0.299 * d.data[i] + 0.587 * d.data[i + 1] + 0.114 * d.data[i + 2];
-    const v = Math.max(0, Math.min(255, (y - 128) * 1.4 + 128));
-    d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
-  }
-  g.putImageData(d, 0, 0);
-  return c;
+// 画像を外に送る読み取り部品のときは、送ることをはっきり表示する
+function showSendNotice() {
+  $("send-notice").hidden = !reader?.sendsImage;
+  // 選んだ方式に合わせて、送信の有無と処理の流れの説明を変える（送る方式なのに「送信しません」と出さない）
+  $("badge-send").textContent = reader?.sendsImage
+    ? "選んだ方式では、画像を中継サーバー経由で読み取りAIに送信します（保存はしません）"
+    : "画像はこのブラウザの中だけで処理し、どこにも送信しません";
+  $("flow").textContent = reader?.sendsImage
+    ? "処理の流れ: 画像を読めるAI（Cloudflare Workers AI）で文字に書き起こし → ルールで項目を抽出・検査（JavaScript）→ 辞書で勘定科目を推定 → CSV。AI は文字の書き起こしだけに使い、項目の判断はルールで行います。"
+    : "処理の流れ: ブラウザ内OCR（Tesseract.js）→ ルールで項目を抽出・検査（JavaScript）→ 辞書で勘定科目を推定 → CSV。LLM は使っていません。";
 }
 
 async function handleImage(file) {
-  if (!ocr) { setStatus("OCR の部品が読み込まれていません。テキストの貼り付けかサンプルを使ってください", "warn"); return; }
+  if (!reader) { setStatus("読み取り部品が使えません。テキストの貼り付けを使ってください", "warn"); return; }
   $("preview").src = URL.createObjectURL(file);
   $("preview-wrap").hidden = false;
-  setStatus("文字を読み取っています（ブラウザ内で処理中。初回は日本語データの読み込みに時間がかかります）…");
+  setStatus(reader.sendsImage ? "画像を送って読み取っています…" : "文字を読み取っています（ブラウザ内で処理中。初回は日本語データの読み込みに時間がかかります）…");
   const t0 = performance.now();
-  const canvas = await preprocess(file);
-  const { data } = await ocr.recognize(canvas);
+  let out;
+  try {
+    out = await reader.read(file);
+  } catch (e) {
+    $("progress").hidden = true;
+    setStatus("読み取りに失敗しました: " + e.message, "warn");
+    return;
+  }
   $("progress").hidden = true;
   const sec = ((performance.now() - t0) / 1000).toFixed(1);
-  run(data.text, `実際の読み取り（ブラウザ内OCR・${sec}秒）`);
+  const left = out.remaining != null ? `・本日の残り${out.remaining}回` : "";
+  run(out.text, `実際の読み取り（${reader.label}${out.model ? "・" + out.model : ""}・${sec}秒${left}）`);
 }
 
 function run(text, modeLabel) {
@@ -179,18 +181,6 @@ function wire() {
   });
   $("dl-csv").addEventListener("click", () => last?.csv && download("freee_import.csv", "﻿" + last.csv, "text/csv"));
   $("dl-json").addEventListener("click", () => last && download("receipt.json", JSON.stringify(last, null, 2), "application/json"));
-  for (const s of cfg.samples) {
-    const b = document.createElement("button"); b.className = "secondary"; b.textContent = s.label; b.disabled = true;
-    b.addEventListener("click", async () => {
-      if (s.image && ocr) {
-        await handleImage(await (await fetch(s.image)).blob());
-      } else {
-        $("preview-wrap").hidden = true;
-        run(await (await fetch(s.text)).text(), "サンプル（記録済みのテキスト。OCRは通していません）");
-      }
-    });
-    $("samples").appendChild(b);
-  }
 }
 
 (async () => {
@@ -198,16 +188,13 @@ function wire() {
   try {
     setStatus("設定を読み込んでいます…");
     await initConfig();
-    document.querySelectorAll("#samples button, #run-paste").forEach((b) => (b.disabled = false));
-    setStatus("OCR を準備しています…");
-    const hasOcr = await initOcr();
-    setStatus(hasOcr ? "準備できました。画像を選んでください" : "OCR の部品がないため、サンプルとテキスト貼り付けだけ使えます", hasOcr ? "ok" : "warn");
+    $("run-paste").disabled = false;
+    setStatus("読み取りの準備をしています…");
+    const hasOcr = await initReaders();
+    setStatus(hasOcr ? "準備できました。画像を選んでください" : "読み取り部品がないため、テキスト貼り付けだけ使えます", hasOcr ? "ok" : "warn");
     $("file").disabled = !hasOcr;
-    // ?sample=1 のようにすると、そのサンプルを開いた状態で表示する（共有用のリンク）
     const q = new URLSearchParams(location.search);
-    const n = Number(q.get("sample"));
-    if (n >= 1 && n <= cfg.samples.length) $("samples").children[n - 1].click();
-    // ?image=samples/... はサイト内の画像だけを読む（評価用）
+    // ?image=samples/... はサイト内の画像だけを読む（評価用。画面にボタンは出さない）
     const img = q.get("image");
     if (img && hasOcr && /^samples\/[\w\/.-]+\.(png|jpe?g)$/.test(img)) await handleImage(await (await fetch(img)).blob());
   } catch (e) {

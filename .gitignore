@@ -2,3 +2,13 @@
 __pycache__/
 .pytest_cache/
 .env
+
+# 実物の領収書（個人情報を含む。このPCの中だけで測定に使い、Git・公開ページに入れない）
+site/samples/private/
+eval/private/
+
+# 中継サーバーの依存・ローカル状態・秘密の環境変数
+node_modules/
+.wrangler/
+.dev.vars
+

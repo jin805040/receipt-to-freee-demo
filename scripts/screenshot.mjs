@@ -7,7 +7,7 @@ import { join } from "node:path";
 
 const out = process.argv[2] ?? "docs/evidence";
 mkdirSync(out, { recursive: true });
-const base = "http://127.0.0.1:8765/";
+const base = process.env.BASE ?? "http://127.0.0.1:8765/";   // 方式A（wrangler dev）は BASE=http://127.0.0.1:8790/
 const edge = process.env.EDGE ?? "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const port = 9335;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

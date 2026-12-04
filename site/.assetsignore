@@ -1,0 +1,3 @@
+# Cloudflare Workers に画面（site/）を載せるときに除くもの。実物のレシート（個人情報を含む）は絶対に上げない
+samples/private
+samples/private/**

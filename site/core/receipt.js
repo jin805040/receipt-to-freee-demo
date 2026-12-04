@@ -59,7 +59,7 @@ function isoDate(y, m, d) {
 
 const ERA = { 令和: 2018, 平成: 1988 };
 const DATE_PATTERNS = [
-  [/(20\d{2})[年/.\-](\d{1,2})[月/.\-](\d{1,2})/, (m) => [+m[1], +m[2], +m[3]]],
+  [/(20\d{2})[年/.\-][ \t]*(\d{1,2})[月/.\-][ \t]*(\d{1,2})/, (m) => [+m[1], +m[2], +m[3]]],   // 「2026/12/ 3」のような空き埋めも
   [/(令和|平成)(元|\d{1,2})年(\d{1,2})月(\d{1,2})日/, (m) => [ERA[m[1]] + (m[2] === "元" ? 1 : +m[2]), +m[3], +m[4]]],
   [/\bR(\d{1,2})[./](\d{1,2})[./](\d{1,2})/, (m) => [2018 + +m[1], +m[2], +m[3]]],
   [/(?<!\d)(\d{2})\/(\d{1,2})\/(\d{1,2})(?!\d)/, (m) => [2000 + +m[1], +m[2], +m[3]]],
@@ -193,7 +193,16 @@ function findPayee(lines) {
     const later = org.filter(([i]) => i > after);
     if (later.length) return clean(later[0][1]);
   }
-  if (org.length) return clean(org[0][1]);
+  if (org.length) {
+    const [i, l] = org[0];
+    // チェーン店: 1行目に店名（会社の表記なし）、2行目に「○○駅南店」のような支店名
+    const prev = i > 0 ? lines[i - 1] : null;
+    if (/店$/.test(l) && !/(株式会社|有限会社|合同会社|\(株\)|\(有\))/.test(l) && l.length <= 12
+        && prev && ok(prev) && !ADDRESS.test(prev) && !/\d/.test(prev) && prev.length >= 2) {
+      return clean(prev + " " + l);
+    }
+    return clean(l);
+  }
   for (const l of lines.slice(0, 5)) if (ok(l) && !ADDRESS.test(l) && l.length >= 2) return clean(l);
   return null;
 }

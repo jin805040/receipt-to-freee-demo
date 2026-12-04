@@ -1,41 +1,53 @@
 # 領収書の画像 → freee 取込CSV（P05）
 
-**自主開発・合成データによる検証。** 実在の企業・顧客のデータは使っていません。
+**自主開発・合成データによる検証。** 実在の企業・顧客のデータは使っていません（読み取り方式の比較には開発者本人のレシート1枚も使いましたが、画像と結果は公開していません）。
 
 領収書やレシートの画像をブラウザで選ぶと、次の流れで freee の取引インポート用CSVを作ります。
 1. 日付・支払先・合計・税率ごとの内訳・登録番号を読み取る
 2. 項目を検査し、勘定科目の候補を付ける
 3. 人が確認・修正したうえでCSVにする
 
-**サーバーはありません。** すべて閲覧者のブラウザの中で動くので、画像はどこにも送られません。GitHub Pages などの静的サイトに置くだけで、だれでも試せます。
+## 2つの公開形態
 
-## 処理の流れ
+| 形態 | URL | 読み取り | 画像の送信 |
+|---|---|---|---|
+| Cloudflare Workers 版（v0.2.0〜） | `https://receipt-to-freee.jin805040.workers.dev` | **画像を読めるAI（既定）**か、ブラウザ内OCRを選べる | AI を選んだときだけ中継サーバー経由で Cloudflare Workers AI に送る（保存しない・学習に使われない） |
+| GitHub Pages 版 | https://jin805040.github.io/receipt-to-freee-demo/ | ブラウザ内OCRのみ | 送らない |
+
+同じ `site/` を使います。ページは `api/health` が答えたときだけ AI の選択肢を出すので、中継サーバーのない GitHub Pages では自動でブラウザ内OCRだけになります。
+
+## 処理の流れ（読み取りの部品だけを差し替える）
 
 | 段階 | 処理 | 使う技術 |
 |---|---|---|
-| 読み取り | 画像の下処理（拡大・グレースケール化・コントラスト調整）→ 文字認識 | Tesseract.js 7.0.0（WebAssembly）＋ tessdata_fast の日本語データ |
-| 抽出 | OCR の読み違いの補正（`\2.000`→2,000、`1096対象`→10%対象 など）→ 日付・合計・内訳・登録番号・支払先 | `site/core/receipt.js`（依存なし。ルールのみ） |
+| 読み取り（AI） | 画像を縮小して中継サーバーへ → 文字にそのまま書き起こす | Cloudflare Workers AI の Qwen3.8 27B（Apache-2.0）。中継サーバーは `worker/` |
+| 読み取り（ブラウザ内） | 画像の下処理 → 文字認識 | Tesseract.js 7.0.0（WebAssembly）＋ tessdata_fast の日本語データ |
+| 抽出 | 読み違いの補正 → 日付・合計・内訳・登録番号・支払先 | `site/core/receipt.js`（依存なし。ルールのみ）。どちらの読み取りでも共通 |
 | 検査 | 合計と内訳の照合、税額の計算チェック、日付の範囲、登録番号の検査用数字 | 同上 |
 | 科目 | 支払先と品目のキーワード辞書（`site/config/accounts.json`） | 同上 |
 | 出力 | 確認画面で直す → freee 取込CSV・JSON | 同上 |
 
-- LLM は使っていません（D-011）
-- `core/receipt.js` は ES モジュールなので、ブラウザでも Node でも動きます。後で作る LINE の受付（Cloudflare Workers の予定）でも同じものを使います（`docs/design.md`）
+- AI は文字の書き起こしだけに使い、項目の判断・検査・科目はルールで行います
+- 公開デモを止めないための制限（中継サーバー）: 1人1日5回・全体で1日40回・ロボット対策（Cloudflare Turnstile）・画像サイズの上限・停止スイッチ。詳細は `docs/vlm-operations.md`
 
 ## 動かし方（ローカル）
 
 ```powershell
-node --test                                     # 中核処理のテスト（依存なし）
-uv run python -m http.server 8765 --bind 127.0.0.1 --directory site
-# ブラウザで http://127.0.0.1:8765/ を開く（?sample=1〜6 でサンプルを開いた状態になる）
-node scripts/eval_browser.mjs holdout           # ブラウザ内OCRの評価（Edge が必要。サーバーを起動しておく）
-uv sync; uv run python scripts/make_samples.py  # 合成の領収書画像を作り直す（Pillow・Noto Sans JP）
+node --test tests/*.test.mjs                      # 中核処理と中継サーバーのテスト
+cd worker; npm ci; cd ..
+powershell -File scripts/dev_local.ps1            # 画面＋中継サーバーを http://127.0.0.1:8790/ で動かす（Cloudflare へのログインが必要。デプロイはしない）
+uv run python -m http.server 8765 --bind 127.0.0.1 --directory site   # ブラウザ内OCRだけの版（GitHub Pages と同じ）
+node scripts/eval_browser.mjs holdout             # ブラウザ内OCRの評価（Edge が必要。上のサーバーを起動しておく）
 ```
 
 ## 評価
-`docs/evaluation.md` を参照してください。調整に使っていない合成画像12枚で、項目ごとの正解率は 81%、全項目が正解だったのは 4/12 枚です。**読み取った結果は、必ず人が確認してから使ってください。**
+`docs/evaluation.md` を参照してください。
+- 実物のレシート1枚: 画像を読めるAI（Qwen3.8）は6項目すべて正解、ブラウザ内OCR は 2/6。**1枚だけなので精度の判断には足りません**
+- 合成画像12枚（ブラウザ内OCR）: 項目ごとの正解率 83%・全項目正解 5/12
+
+**読み取った結果は、必ず人が確認してから使ってください。**
 
 ## 未確認・制限
 - freee 取込CSVの列名・並び・税区分の表記は**未確認の仮のもの**です（`site/config/export_freee.json` の `verified: false`）
-- 本物のレシート・手書き・感熱紙での精度は測っていません
+- 1枚あたりの AI の使用量（Neurons）は実測していません。上限に達した日は、ブラウザ内OCR を案内します
 - 使っているソフトウェアのライセンスは `site/THIRD_PARTY_NOTICES.txt` にあります

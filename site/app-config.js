@@ -7,13 +7,11 @@ window.APP_CONFIG = {
     langPath: "vendor/tesseract/lang/",
     lang: "jpn",
   },
-  // 架空の領収書（合成データ）。OCR が使えるときは画像を読み取り、使えないときは記録済みのテキストを使う
-  samples: [
-    { label: "スーパー（8%と10%）", image: "samples/mixed_scan.png", text: "samples/mixed.txt" },
-    { label: "同・写真風", image: "samples/mixed_photo.jpg", text: "samples/mixed.txt" },
-    { label: "手書き風の領収書", image: "samples/handwritten_scan.png", text: "samples/handwritten.txt" },
-    { label: "同・写真風", image: "samples/handwritten_photo.jpg", text: "samples/handwritten.txt" },
-    { label: "タクシー", image: "samples/taxi_scan.png", text: "samples/taxi.txt" },
-    { label: "同・写真風", image: "samples/taxi_photo.jpg", text: "samples/taxi.txt" },
-  ],
+  // 画像を読めるAI（中継サーバー worker/）。同じサイトの api/ に中継サーバーがある場合だけ使う
+  // （Cloudflare Workers 版＝方式A では使える。GitHub Pages 版は api/health が無いので自動で使わない＝送信なし）
+  vlm: {
+    endpoint: "api",
+    turnstileSiteKey: "",    // 空なら中継サーバーの api/health から受け取る（公開してよい値）
+    label: "画像を読めるAI（中継サーバーに送信）",
+  },
 };
