@@ -7,7 +7,7 @@
 import { processText } from "../../site/core/receipt.js";
 import ACC from "../../site/config/accounts.json" with { type: "json" };
 import EXP from "../../site/config/export_freee.json" with { type: "json" };
-import { providers } from "./providers.js";
+import { providers, selectable } from "./providers.js";
 
 const LINE_API = "https://api.line.me/v2/bot";
 const LINE_DATA = "https://api-data.line.me/v2/bot";
@@ -42,6 +42,7 @@ export function formatReply(out, model, remaining, webUrl) {
   const issues = (r.issues ?? []).filter((i) => i.level !== "info");
   if (issues.length) { lines.push("", "確認が必要な点:"); for (const i of issues.slice(0, 5)) lines.push(`・${i.message}`); }
   lines.push("", `読み取り: ${model}・本日の残り ${remaining} 回`);
+  lines.push("別の AI で読み直すときは「qwen」か「mistral」と送ってから、写真を送り直してください");
   if (webUrl) lines.push(`freee 取込CSV が必要なときは Web 版で: ${webUrl}`);
   return lines.join("\n").slice(0, 4900);
 }
@@ -54,7 +55,41 @@ const HELP = (webUrl, n) => [
   "・カード番号・氏名など個人情報が写っている画像は送らないでください（デモです）",
   webUrl ? `・写真を送ると、プライバシーポリシーに同意したものとします: ${webUrl}/privacy.html` : "",
   webUrl ? `・Web 版（CSV の保存・修正ができます）: ${webUrl}` : "",
+  "・読み取りAIを変えるときは「qwen」または「mistral」と送ってください（「モデル」で今の設定を確認）",
 ].filter(Boolean).join("\n");
+
+// 文章でのモデル切り替え。利用者ごとの選択を KV に30日だけ覚える（プライバシーポリシーに記載）
+const MODEL_WORDS = [
+  [/qwen|クエン|くえん/i, "cf-qwen"],
+  [/mistral|ミストラル|みすとらる/i, "cf-mistral"],
+];
+const SHORT = { "cf-mistral": "Mistral Small 3.1", "cf-qwen": "Qwen3.8 27B" };
+const shortName = (id) => SHORT[id] ?? id;
+const prefKey = (userId) => `pref:line:${userId}`;
+
+async function chosenProvider(userId, env) {
+  const list = selectable(env);
+  const saved = await env.COUNTER?.get(prefKey(userId)).catch(() => null);
+  return list.includes(saved) ? saved : list[0];
+}
+
+// 文字のメッセージ: モデルの切り替え・確認。それ以外は使い方を返す
+async function handleText(ev, env, webUrl, perUser) {
+  const userId = ev.source?.userId ?? "unknown";
+  const text = (ev.message.text ?? "").trim();
+  const list = selectable(env);
+  const hit = MODEL_WORDS.find(([re]) => re.test(text));
+  if (hit) {
+    if (!list.includes(hit[1])) return reply(ev.replyToken, `そのモデルは今は使えません。選べるのは ${list.map(shortName).join("・")} です。`, env);
+    await env.COUNTER.put(prefKey(userId), hit[1], { expirationTtl: 30 * 86400 });
+    return reply(ev.replyToken, `読み取りAIを ${shortName(hit[1])} に変えました。写真を送ってください。\n（30日間この設定を使います。回数は AI を合わせて1日${perUser}回です）`, env);
+  }
+  if (/^(モデル|もでる|model)/i.test(text)) {
+    const now = await chosenProvider(userId, env);
+    return reply(ev.replyToken, `今の読み取りAI: ${shortName(now)}\n選べるAI: ${list.map((id) => `${shortName(id)}（「${id.replace(/^cf-/, "")}」と送る）`).join("、")}`, env);
+  }
+  return reply(ev.replyToken, HELP(webUrl, perUser), env);
+}
 
 async function lineFetch(url, env, init = {}) {
   return fetch(url, { ...init, headers: { authorization: `Bearer ${env.LINE_CHANNEL_ACCESS_TOKEN}`, ...(init.headers ?? {}) } });
@@ -72,9 +107,8 @@ async function reply(token, text, env) {
 export async function handleEvent(ev, env, takeQuota) {
   const webUrl = env.WEB_URL ?? "";
   const perUser = Number(env.LINE_PER_USER_DAILY ?? 3);
-  if (ev.type === "follow" || (ev.type === "message" && ev.message?.type === "text")) {
-    return reply(ev.replyToken, HELP(webUrl, perUser), env);
-  }
+  if (ev.type === "follow") return reply(ev.replyToken, HELP(webUrl, perUser), env);
+  if (ev.type === "message" && ev.message?.type === "text") return handleText(ev, env, webUrl, perUser);
   if (ev.type !== "message" || ev.message?.type !== "image") return;
   if (env.ENABLED === "false") return reply(ev.replyToken, "現在、読み取りは停止中です。", env);
 
@@ -97,7 +131,7 @@ export async function handleEvent(ev, env, takeQuota) {
     return reply(ev.replyToken, "画像を受け取れませんでした（JPEG・PNG・WebP、5MB まで）。", env);
   }
   try {
-    const provider = providers[env.PROVIDER ?? "mock"];
+    const provider = providers[await chosenProvider(userId, env)];
     const { text, model } = await provider.read(bytes, type, env);
     const out = processText(text, ACC, EXP, undefined, "L-" + Date.now());
     await reply(ev.replyToken, formatReply(out, model, q.remaining, webUrl), env);

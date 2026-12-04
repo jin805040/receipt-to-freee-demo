@@ -4,7 +4,7 @@
 // - 公開デモを止めないための制限: 送ってよいページの限定・ロボット対策（Turnstile）・1人1日の回数・全体の1日上限・
 //   画像サイズの上限・停止スイッチ（ENABLED=false）
 // 読み取りAIは providers/ で差し替える（PROVIDER 環境変数）。ルール処理（項目の取り出し）はページ側で共通。
-import { providers } from "./providers.js";
+import { providers, selectable } from "./providers.js";
 import { lineWebhook } from "./line.js";
 
 const json = (body, status, headers) =>
@@ -48,10 +48,6 @@ async function takeQuota(ip, env, perIp = Number(env.PER_IP_DAILY ?? 5)) {
   await Promise.all([env.COUNTER.put(kIp, String(nIp + 1), ttl), env.COUNTER.put(kAll, String(nAll + 1), ttl)]);
   return { ok: true, remaining: Math.min(perIp - nIp - 1, global - nAll - 1) };
 }
-
-// 画面で選べる読み取りAI: 既定（PROVIDER）を先頭に、ALLOWED_PROVIDERS（カンマ区切り）を続ける。回数は全モデル合算
-const selectable = (env) => [...new Set([env.PROVIDER ?? "mock", ...(env.ALLOWED_PROVIDERS ?? "").split(",").map((s) => s.trim()).filter(Boolean)])]
-  .filter((id) => providers[id]);
 
 export default {
   async fetch(req, env, ctx) {

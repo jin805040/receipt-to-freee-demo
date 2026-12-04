@@ -50,6 +50,25 @@ test("写真を送ると、読み取った項目を返信する", async () => {
   assert.match(text, /https:\/\/web\.example/);
 });
 
+test("文章で読み取りAIを切り替えられる（利用者ごと・許可した一覧の中だけ）", async () => {
+  const sent = fakeLine();
+  const real = providers["cf-qwen"];
+  providers["cf-qwen"] = { read: async () => ({ model: "qwen-fake", text: RECEIPT }) };
+  const e = env({ ALLOWED_PROVIDERS: "cf-qwen", LINE_PER_USER_DAILY: "5" });
+  const text = (t, user = "U3") => hook([{ type: "message", replyToken: "rt", source: { userId: user }, message: { type: "text", text: t } }]);
+  await worker.fetch(text("Qwen にして"), e, {});
+  assert.match(replies(sent).at(-1), /Qwen3\.8 27B に変えました/);
+  await worker.fetch(hook([imageEvent("U3")]), e, {});
+  assert.match(replies(sent).at(-1), /読み取り: qwen-fake/);
+  await worker.fetch(hook([imageEvent("U4")]), e, {});                       // 別の利用者は既定のまま
+  assert.match(replies(sent).at(-1), /読み取り: fake-model/);
+  await worker.fetch(text("モデル"), e, {});
+  assert.match(replies(sent).at(-1), /今の読み取りAI: Qwen3\.8 27B/);
+  await worker.fetch(text("mistral", "U5"), env(), {});                    // 一覧に無いAIは選べない
+  assert.match(replies(sent).at(-1), /今は使えません/);
+  providers["cf-qwen"] = real;
+});
+
 test("LINE の利用者ごとに1日の回数で止まる。文字のメッセージには使い方を返す", async () => {
   const sent = fakeLine();
   const e = env();

@@ -46,6 +46,10 @@ function workersAi(model, label) {
   };
 }
 
+// 選べる読み取りAI: 既定（PROVIDER）を先頭に、ALLOWED_PROVIDERS（カンマ区切り）を続ける。Web 版・LINE 版で共通
+export const selectable = (env) => [...new Set([env.PROVIDER ?? "mock", ...(env.ALLOWED_PROVIDERS ?? "").split(",").map((s) => s.trim()).filter(Boolean)])]
+  .filter((id) => providers[id]);
+
 export const providers = {
   // モデルIDは 2026-12-04 に wrangler ai models list で確認（画像入力 vision=true のもの）
   // 公開用: 既定は Mistral（Qwen と同じ精度で使用量が半分以下＝2026-12-04 測定）。Qwen も選べる。どちらも Apache-2.0
