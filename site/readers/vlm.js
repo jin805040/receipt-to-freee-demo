@@ -13,7 +13,8 @@ async function shrink(file, maxSide = 1600, quality = 0.85) {
 }
 
 function loadTurnstile() {
-  if (window.turnstile) return Promise.resolve();
+  // id="..." の要素は window の同名プロパティにもなるので、関数があるかで判定する
+  if (typeof window.turnstile?.render === "function") return Promise.resolve();
   return new Promise((ok, ng) => {
     const s = document.createElement("script");
     s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
@@ -50,7 +51,7 @@ export function createVlmReader(cfg) {
       if (!cfg.turnstileSiteKey && h.turnstileSiteKey) cfg.turnstileSiteKey = h.turnstileSiteKey;
       if (cfg.turnstileSiteKey) {
         await loadTurnstile();
-        const box = document.getElementById(cfg.turnstileContainer ?? "turnstile");
+        const box = document.getElementById(cfg.turnstileContainer ?? "turnstile-box");
         widgetId = window.turnstile.render(box, { sitekey: cfg.turnstileSiteKey, size: "flexible", execution: "execute" });
       }
       return true;
