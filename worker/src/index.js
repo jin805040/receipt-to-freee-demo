@@ -5,6 +5,7 @@
 //   画像サイズの上限・停止スイッチ（ENABLED=false）
 // 読み取りAIは providers/ で差し替える（PROVIDER 環境変数）。ルール処理（項目の取り出し）はページ側で共通。
 import { providers } from "./providers.js";
+import { lineWebhook } from "./line.js";
 
 const json = (body, status, headers) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", ...headers } });
@@ -36,8 +37,9 @@ async function verifyTurnstile(token, ip, env) {
 
 // 回数の数え方: KV に「日付:ip」「日付:all」のキーで件数を持つ（翌々日に自動で消える）。
 // KV は厳密な同時実行の制御はできないため、上限は「おおよそ」。厳密にするなら Durable Objects に替える。
-async function takeQuota(ip, env) {
-  const perIp = Number(env.PER_IP_DAILY ?? 5), global = Number(env.GLOBAL_DAILY ?? 100);
+// ip には Web 版は IP アドレス、LINE 版は "line:<利用者ID>" を渡す。全体の上限は共通
+async function takeQuota(ip, env, perIp = Number(env.PER_IP_DAILY ?? 5)) {
+  const global = Number(env.GLOBAL_DAILY ?? 100);
   const d = today(), kIp = `${d}:ip:${ip}`, kAll = `${d}:all`;
   const [nIp, nAll] = await Promise.all([env.COUNTER.get(kIp), env.COUNTER.get(kAll)]).then((v) => v.map((x) => Number(x ?? 0)));
   if (nAll >= global) return { ok: false, reason: "global", remaining: 0 };
@@ -52,11 +54,13 @@ const selectable = (env) => [...new Set([env.PROVIDER ?? "mock", ...(env.ALLOWED
   .filter((id) => providers[id]);
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     // 画面のファイルは ASSETS が返す（/api/* 以外。通常は Worker のコードまで来ない）
     if (env.ASSETS && !url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
     const path = url.pathname.replace(/^\/api(?=\/)/, "");          // /api/read と /read の両方を受ける
+    // LINE の Webhook（LINE のサーバーから呼ばれる。CORS・Turnstile ではなく署名で確かめる）
+    if (path === "/line" && req.method === "POST") return lineWebhook(req, env, ctx, takeQuota);
     const cors = corsHeaders(req, env);
     if (req.method === "OPTIONS") return cors ? new Response(null, { status: 204, headers: cors }) : new Response(null, { status: 403 });
     if (path === "/health") {

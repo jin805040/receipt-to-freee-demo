@@ -74,6 +74,7 @@
     <p class="hint" id="fmt"></p>
     <div class="scroll"><table id="rows"></table></div>
     <div class="row">
+      <button id="copy-tsv" title="Excel や Google スプレッドシートにそのまま貼り付けられます">表をコピー（Excel・スプレッドシート用）</button>
       <button id="dl-csv">CSVをダウンロード</button>
       <button id="dl-json" class="secondary">JSONをダウンロード</button>
     </div>
@@ -82,7 +83,7 @@
 
 <footer>
   <p id="flow">処理の流れ: ブラウザ内OCR（Tesseract.js）→ ルールで項目を抽出・検査（JavaScript）→ 辞書で勘定科目を推定 → CSV。LLM は使っていません。</p>
-  <p><a href="THIRD_PARTY_NOTICES.txt">使用しているソフトウェアのライセンス</a></p>
+  <p><a href="privacy.html">プライバシーポリシー</a> ・ <a href="THIRD_PARTY_NOTICES.txt">使用しているソフトウェアのライセンス</a></p>
 </footer>
 <script src="app-config.js"></script>
 <script type="module" src="app.js"></script>

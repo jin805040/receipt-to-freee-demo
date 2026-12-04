@@ -14,6 +14,10 @@
 | Cloudflare Workers 版（v0.2.0〜） | `https://receipt-to-freee.jin805040.workers.dev` | **画像を読めるAI（既定）**か、ブラウザ内OCRを選べる | AI を選んだときだけ中継サーバー経由で Cloudflare Workers AI に送る（保存しない・学習に使われない） |
 | GitHub Pages 版 | https://jin805040.github.io/receipt-to-freee-demo/ | ブラウザ内OCRのみ | 送らない |
 
+LINE 版（準備中）: LINE で写真を送ると、読み取った日付・支払先・合計などを返信します（`worker/src/line.js`）。
+
+結果は、確認画面で直したあと **表をコピー（Excel・スプレッドシートに貼り付け）**・**freee 取込CSV**・JSON で出せます。
+
 同じ `site/` を使います。ページは `api/health` が答えたときだけ AI の選択肢を出すので、中継サーバーのない GitHub Pages では自動でブラウザ内OCRだけになります。
 
 ## 処理の流れ（読み取りの部品だけを差し替える）

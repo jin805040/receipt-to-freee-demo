@@ -28,6 +28,9 @@ PER_IP_DAILY = "3"
 GLOBAL_DAILY = "60"
 MAX_IMAGE_BYTES = "1500000"
 ENABLED = "true"
+# LINE の受付・返信（/api/line）。秘密の値 LINE_CHANNEL_SECRET・LINE_CHANNEL_ACCESS_TOKEN が無いと 503（使わない）
+LINE_PER_USER_DAILY = "3"
+WEB_URL = "https://receipt-to-freee.jin805040.workers.dev"
 # Turnstile のサイトキー（公開してよい値。許可ホスト名 receipt-to-freee.jin805040.workers.dev）。画面は /api/health から受け取る
 # 秘密鍵 TURNSTILE_SECRET はリポジトリ外のファイルから wrangler deploy --secrets-file で登録する
 TURNSTILE_SITE_KEY = "0x4AAAAAAGfGFgTerplAowgS"

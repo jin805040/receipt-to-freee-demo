@@ -320,6 +320,14 @@ export function toCsv(rows, exp) {
   return [cols, ...rows.map((row) => cols.map((c) => row[c]))].map((r) => r.map(q).join(",")).join("\r\n") + "\r\n";
 }
 
+// Excel・Google スプレッドシートにそのまま貼れるタブ区切り（空の列は省く。セル内のタブ・改行は空白にする）
+export function toTsv(rows) {
+  if (!rows.length) return "";
+  const cols = Object.keys(rows[0]).filter((c) => rows.some((row) => row[c] !== "" && row[c] != null));
+  const cell = (v) => String(v ?? "").replace(/[\t\r\n]+/g, " ");
+  return [cols, ...rows.map((row) => cols.map((c) => row[c]))].map((r) => r.map(cell).join("\t")).join("\n") + "\n";
+}
+
 // ───────── 入口 ─────────
 function finish(r, acc, exp, today, ref) {
   check(r, today);

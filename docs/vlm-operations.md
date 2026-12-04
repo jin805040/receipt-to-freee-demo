@@ -26,6 +26,15 @@
 - 実物のレシート `site/samples/private/` は `site/.assetsignore` で載せない（wrangler dev で 404 を確認）
 - ローカルの確認（2026-12-04・デプロイなし）: `wrangler dev` で画面と `/api` を1つのURLで配信し、Edge（ヘッドレス）で実物のレシートをファイル選択で読み取り → Qwen3.8 で6項目すべて正解（8.3秒）。Tesseract を選んだ場合もそのまま動く。1人1日の回数上限（5回）を超えた送信が 429 で止まることも確認した
 
+### LINE での受付・返信（2026-12-04 追加・LINE 側の設定は未実施）
+- 入口: `POST /api/line`（LINE の Webhook）。`X-Line-Signature`（チャネルシークレットの HMAC-SHA256）を確かめ、すぐ 200 を返し、処理は `waitUntil` で続ける（返信トークンは1分以内）
+- 流れ: 画像を LINE から取得（api-data.line.me）→ 既定の読み取りAI（Mistral）→ `site/core/receipt.js` で項目を取り出す → Reply API で結果（日付・支払先・合計・登録番号・科目・税率ごとの内訳・要確認）と Web 版の URL を返信。文字のメッセージ・友だち追加には使い方とプライバシーポリシーの URL を返す
+- 回数: LINE の利用者 ID ごとに1日3回（`LINE_PER_USER_DAILY`）。全体の1日上限は Web 版と共通
+- 費用: 返信（Reply API）は無料メッセージの通数に数えないので、コミュニケーションプラン（月額0円）のままで使える。プッシュ通知は使わない
+- 秘密の値: `LINE_CHANNEL_SECRET`・`LINE_CHANNEL_ACCESS_TOKEN`（無いと /api/line は 503）。Turnstile の秘密鍵と同じファイルに入れ、`wrangler deploy --secrets-file` で登録する
+- LINE の規約で必要なこと: プライバシーポリシー（`site/privacy.html`）をいつでも見られるようにする・利用者の同意・秘匿性の高い情報を取得しない
+- ユーザーの操作が必要: LINE公式アカウントの作成 → Messaging API を有効化 → チャネルシークレットとチャネルアクセストークン（長期）を発行 → Webhook URL に `https://receipt-to-freee.jin805040.workers.dev/api/line` を設定・「Webhook の利用」をオン・「応答メッセージ」（自動応答）をオフ
+
 ## 2. 公開デモを止めないための制限（多くの公開デモと同じ考え方）
 
 | 制限 | 既定値 | 目的 |

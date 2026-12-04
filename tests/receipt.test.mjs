@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  amountsIn, corporateCheckDigitOk, findDate, findInvoiceNo, normalizeLine, processText, rebuild,
+  amountsIn, corporateCheckDigitOk, findDate, findInvoiceNo, normalizeLine, processText, rebuild, toTsv,
 } from "../site/core/receipt.js";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -16,6 +16,15 @@ const HANDWRITTEN = read("../site/samples/handwritten.txt");
 const TAXI = read("../site/samples/taxi.txt");
 const TRUTH = JSON.parse(read("../site/samples/truth.json"));
 const run = (t) => processText(t, ACC, EXP, TODAY);
+
+test("表のコピー（タブ区切り）: 見出し＋税率ごとの行、空の列は省く", () => {
+  const out = run(MIXED);
+  const lines = toTsv(out.rows).trimEnd().split("\n");
+  assert.equal(lines.length, 1 + out.rows.length);
+  assert.ok(lines[0].split("\t").includes("発生日"));
+  assert.ok(lines.every((l) => !l.includes(",") || l.includes("\t")));
+  assert.equal(toTsv([{ a: "x\ty", b: "" }]), "a\nx y\n");
+});
 
 test("正規化: 文字間の空白・全角", () => {
   assert.equal(normalizeLine("合 計 ￥1, 094"), "合計¥1094");

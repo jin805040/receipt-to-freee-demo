@@ -184,6 +184,16 @@ function wire() {
     render();
     setStatus(last.ready ? "作り直しました" : "まだ入力が必要な項目があります", last.ready ? "ok" : "warn");
   });
+  $("copy-tsv").addEventListener("click", async () => {
+    const tsv = last?.rows?.length ? core.toTsv(last.rows) : "";
+    if (!tsv) { setStatus("コピーする行がありません（日付・合計を入れてください）", "warn"); return; }
+    try { await navigator.clipboard.writeText(tsv); }
+    catch {                                                      // 古いブラウザ・権限がない場合の代わり
+      const ta = Object.assign(document.createElement("textarea"), { value: tsv });
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+    }
+    setStatus(`表をコピーしました（${last.rows.length}行＋見出し）。Excel やスプレッドシートに貼り付けてください`, "ok");
+  });
   $("dl-csv").addEventListener("click", () => last?.csv && download("freee_import.csv", "﻿" + last.csv, "text/csv"));
   $("dl-json").addEventListener("click", () => last && download("receipt.json", JSON.stringify(last, null, 2), "application/json"));
 }

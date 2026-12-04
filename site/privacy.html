@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プライバシーポリシー（領収書 → freee 取込CSV デモ）</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>プライバシーポリシー</h1>
+  <p class="lead">「領収書の画像 → freee 取込CSV」デモ（Web 版・LINE 版）での情報の取り扱いです。個人の開発者が作ったポートフォリオ用のデモで、商用のサービスではありません。</p>
+</header>
+<main>
+<section class="card">
+  <h2>1. 受け取る情報</h2>
+  <ul>
+    <li>読み取りのために送られた画像（領収書・レシートの写真）</li>
+    <li>LINE 版: LINE の利用者を区別する ID（回数の制限にだけ使います）。表示名・プロフィール画像は取得しません</li>
+    <li>Web 版: 回数の制限のための IP アドレス、ロボット対策（Cloudflare Turnstile）の確認結果</li>
+  </ul>
+</section>
+<section class="card">
+  <h2>2. 使い道</h2>
+  <ul>
+    <li>画像から文字を読み取り、日付・支払先・合計などを取り出して結果を表示・返信するため</li>
+    <li>1人1日の回数の制限と、デモ全体の上限を守るため</li>
+  </ul>
+  <p>広告・分析・学習には使いません。</p>
+</section>
+<section class="card">
+  <h2>3. 外部への送信（委託）</h2>
+  <ul>
+    <li>「画像を読めるAI」を使うとき、画像は Cloudflare, Inc. の Workers AI に送られ、文字に書き起こされます。Cloudflare は送られた内容を AI の学習に使わず、処理のあとに保持しないと公表しています（<a href="https://developers.cloudflare.com/workers-ai/platform/data-usage/">Workers AI のデータの扱い</a>）</li>
+    <li>Web 版でブラウザ内OCR を選んだ場合、画像はどこにも送られません</li>
+  </ul>
+</section>
+<section class="card">
+  <h2>4. 保存</h2>
+  <ul>
+    <li>画像と読み取った文字は保存しません。記録（ログ）にも残しません</li>
+    <li>回数の記録（日付と、IP アドレスまたは LINE の利用者 ID ごとの回数）だけを保存し、2日後に自動で消えます</li>
+  </ul>
+</section>
+<section class="card">
+  <h2>5. お願い</h2>
+  <ul>
+    <li>カード番号・会員番号・氏名・住所など、個人情報が写っている画像は送らないでください</li>
+    <li>読み取り結果は AI とルールによるもので、誤りを含むことがあります。必ず確認してから使ってください</li>
+  </ul>
+  <p>画像を送った時点で、このポリシーに同意したものとします。</p>
+</section>
+<section class="card">
+  <h2>6. 問い合わせ・変更</h2>
+  <p>問い合わせは GitHub の <a href="https://github.com/jin805040/receipt-to-freee-demo/issues">receipt-to-freee-demo の Issues</a> へお願いします。このポリシーを変えたときは、このページを更新します。</p>
+  <p>制定: 2026年12月4日</p>
+</section>
+<p><a href="./">デモに戻る</a></p>
+</main>
+</body>
+</html>
